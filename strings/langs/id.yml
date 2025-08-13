@@ -1,0 +1,687 @@
+ACTIVE_HELPER: '<b>✧ {ACTIVEVC_COMMAND}</b> - Check active voice chats on the bot.
+
+
+  <b>✧ {ACTIVEVIDEO_COMMAND}</b> - Check active voice and video calls on the bot.
+
+
+  <b>✧ {AC_COMMAND}</b> - Check active video calls on the bot.
+
+
+  <b>✧ {STATS_COMMAND}</b> - Check bot stats.
+
+  '
+ADMIN_HELPER: '<b>c stands for channel play</b>
+
+
+  <b>✧ {PAUSE_COMMAND}</b> - Jeda the playing music.
+
+  <b>✧ {RESUME_COMMAND}</b> - Lanjutkan the paused music.
+
+  <b>✧ {MUTE_COMMAND}</b> - Mute the playing music.
+
+  <b>✧ {UNMUTE_COMMAND}</b> - Unmute the muted music.
+
+  <b>✧ {SKIP_COMMAND}</b> - Lewati the current playing music.
+
+  <b>✧ {STOP_COMMAND}</b> - Berhenti the playing music.
+
+  <b>✧ {SHUFFLE_COMMAND}</b> - Randomly shuffle the queued playlist/songs.
+
+  <b>✧ {SEEK_COMMAND}</b> - Forward seek the music.
+
+  <b>✧ {SEEK_BACK_COMMAND}</b> - Backward seek the music to your duration.
+
+  <b>✧ {REBOOT_COMMAND}</b> - Reboot bot for your chat.
+
+
+  <b>✧ {SKIP_COMMAND}</b> [Number (Example: 3)] - Lewati music to a specific number.
+  Example: <b>/skip 3</b> will skip to the third queued music and will ignore 1 and
+  2 in the queue.
+
+
+  <b>✧ {LOOP_COMMAND}</b> [Enable/Disable] or [Number between 1-10] - When activated,
+  the bot will loop the current music 1-10 times in voice chat. Default loop value
+  is 10 times.
+
+  '
+AUTH_HELPER: '<b>Auth Penggunas can use Admin commands without admin rights in your
+  chat.</b>
+
+
+  <b>✧ {AUTH_COMMAND}</b> [Penggunaname] - Add a user to AUTH LIST of the Grup.
+
+
+  <b>✧ {UNAUTH_COMMAND}</b> [Penggunaname] - Remove a user from AUTH LIST of the group.
+
+
+  <b>✧ {AUTHUSERS_COMMAND}</b> - Check AUTH LIST of the Grup.
+
+  '
+BACK_BUTTON: 🔙 Back
+BLIST_HELPER: '<b>✧ {BLACKLISTCHAT_COMMAND}</b> [chat ID] - Blacklist any chat from
+  using the Music Bot.
+
+  <b>✧ {WHITELISTCHAT_COMMAND}</b> [chat ID] - Whitelist any blacklisted chat from
+  using the Music Bot.
+
+  <b>✧ {BLACKLISTEDCHAT_COMMAND}</b> - Check all blocked chats.
+
+
+  <b>✧ {BLOCK_COMMAND}</b> [Penggunaname or reply to a user] - Prevents a user from
+  using bot commands.
+
+  <b>✧ {UNBLOCK_COMMAND}</b> [Penggunaname or reply to a user] - Remove a user from
+  the bot''s blocked list.
+
+  <b>✧ {BLOCKED_COMMAND}</b> - Check the list of blocked users.
+
+
+  <b>✧ {GBAN_COMMAND}</b> [Penggunaname or reply to a user] - Gban a user from all
+  served chats and stop them from using your bot.
+
+  <b>✧ {UNGBAN_COMMAND}</b> [Penggunaname or reply to a user] - Remove a user from
+  the bot''s gban list and allow them to use your bot.
+
+  <b>✧ {GBANNED_COMMAND}</b> - Check the list of gban users.
+
+  '
+BOT_HELPER: '<b>★ {GSTATS_COMMAND}</b> - Get Top 10 Tracks Global Statistik, Top 10
+  Penggunas of Bot, Top 10 Obrolans on Bot, Top 10 Putared in a chat, etc.
+
+
+  <b>★ {SUDOUSERS_COMMAND}</b> - Check Sudo users of the bot.
+
+
+  <b>★ {LYRICS_COMMAND} [Music Name]</b> - Cari lyrics for the particular music on
+  the web.
+
+
+  <b>★ {SONG_COMMAND} [Track Name] or [YT Link]</b> - Unduh any track from YouTube
+  in MP3 or MP4 formats.
+
+
+  <b>★ {QUEUE_COMMAND}</b> - Check the queue list of music.
+
+
+  <u><b>⚡️Pribadi Bot:</b></u>
+
+
+  <b>✧ {AUTHORIZE_COMMAND} [CHAT_ID]</b> - Allow a chat to use your bot.
+
+
+  <b>✧ {UNAUTHORIZE_COMMAND} [CHAT_ID]</b> - Disallow a chat from using your bot.
+
+
+  <b>✧ {AUTHORIZED_COMMAND}</b> - Check all allowed chats of your bot.
+
+  '
+CLOSEMENU_BUTTON: Close
+CLOSE_BUTTON: Close
+DEV_HELPER: '<b><u>Add and remove sudoers:</u></b>
+
+
+  <b>{ADDSUDO_COMMAND} [Penggunaname or reply to a user] - Add sudo in your bot</b>
+
+  <b>{DELSUDO_COMMAND} [Penggunaname or userid or reply to a user] - Remove from bot
+  sudoers</b>
+
+  <b>{SUDOUSERS_COMMAND} - Get a list of all sudoers</b>
+
+
+  <b><u>Heroku:</u></b>
+
+
+  <b>{USAGE_COMMAND}</b> - Dyno usage
+
+  <b>{GETVAR_COMMAND} [Var Name]</b> - Get a config var from vars
+
+  <b>{DELVAR_COMMAND} [Var Name]</b> - Delete a var from vars
+
+  <b>{SETVAR_COMMAND} [Var Name] [Value]</b> - Add or update a var. Separate var and
+  its value with a space
+
+
+  <b><u>Bot command:</u></b>
+
+
+  <b>{RESTART_COMMAND}</b> - Restart the bot (SUDOERS only)
+
+  <b>{UPDATE_COMMAND}</b> - Update the bot
+
+  <b>{SPEEDTEST_COMMAND}</b> - Check server speeds
+
+  <b>{MAINTENANCE_COMMAND} [enable / disable]</b> - Toggle bot maintenance mode
+
+  <b>{LOGGER_COMMAND} [enable / disable]</b> - Toggle bot logging of searched queries
+  to log group
+
+  <b>{GETLOG_COMMAND} [Number of lines]</b> - Get logs from server
+
+  <b>{AUTOEND_COMMAND} [enable / disable]</b> - Automatically end the stream after
+  30s if no one is listening to songs
+
+  '
+GCAST_HELPER: '<b>{BROADCAST_COMMAND} [Message or Reply to any message]</b> » Broadcast
+  a message to served chats of bot
+
+  <u>Broadcasting Modes:</u>
+
+
+  <b><code>-pin</code></b> » Pins your broadcasted message in served chats
+
+
+  <b><code>-pinloud</code></b> » Pins your broadcasted message in served chats and
+  sends notification to the members
+
+
+  <b><code>-user</code></b> » Broadcast the message to users who have started your
+  bot [You can also pin the message by adding `-pin` or `-pinloud`]
+
+
+  <b><code>-assistant</code></b> » Broadcast your message through all assistants of
+  the bot
+
+
+  <b><code>-nobot</code></b> » Ensures that the **bot** doesn''t broadcast the message
+  [Useful when you don''t want to broadcast the message to groups]
+
+
+  > <b>Example:</b> <code>/{BROADCAST_COMMAND} -user -assistant -pin Testing broadcast</code>
+
+  '
+L_B_1: 🎶 Check out lyrics now
+PLAY_HELPER: '<b>✧ {PLAY_COMMAND}</b> - Bot will start playing your given query on
+  voice chat or stream live links on voice chats.
+
+
+  <b>✧ {PLAYMODE_COMMAND}</b> - Force Putar stops the current playing track on voice
+  chat and starts playing the searched track instantly without disturbing/clearing
+  the queue.
+
+
+  <b>✧ {CHANNELPLAY_COMMAND}</b> - Connect channel to a group and stream music on
+  channel''s voice chat from your group.
+
+
+  <b>✧ {STREAM_COMMAND}</b> - Streaming a URL that you believe is direct or m3u8 that
+  can''t be played by /play.
+
+  '
+PLIST_HELPER: '<b>{PLAYLIST_COMMAND}</b> - Check your whole playlist on the bot server
+
+
+  <b>{DELETE_PLAYLIST_COMMAND}</b> - Delete any song from your saved playlist
+
+
+  <b>{PLAY_PLAYLIST_COMMAND}</b> - Mulai playing your saved playlist in **audio**
+
+
+  <b>{PLAY_PLAYLIST_COMMAND}</b> - Mulai playing your playlist in **video**
+
+  '
+PL_B_1: 🚀 Putar playlist
+PL_B_10: 🏘 Putar Grup's Top 10 Tracks
+PL_B_11: 👤 Putar Personal Top 10 Tracks
+PL_B_12: 🏘 Putar Grup's Putarlist
+PL_B_2: Putarlist
+PL_B_3: ✚ Cpanel
+PL_B_4: 📡 Putar Mode
+PL_B_5: 🔄 Del Whole Putarlist
+PL_B_6: ↗️ Delete Putarlist
+PL_B_7: ❗️ Ya, I'm Sure. Delete It
+PL_B_8: 🔢 Putar Top 10
+PL_B_9: 🤖 Putar Global Top 10 Tracks
+PM_B_1: Direct play
+PM_B_2: Inlinemakrup
+PM_B_3: Saluranplay
+P_B_1: 🎵 Putar audio
+P_B_2: 🎥 Putar video
+P_B_3: 🏮 Mulai livestream
+P_B_4: 🎵 Putar playlist
+P_B_5: Mute
+P_B_6: Unmute
+P_B_7: ✚ Putarlist
+QU_B_1: 📋 Antriand list
+QU_B_2: ▶️ Putared {0} out of {1} mins
+SA_B_1: 📢 Top 10 Obrolan
+SA_B_2: 🔢 Top 10 Tracks
+SA_B_3: 🧛 Top 10 Penggunas
+SA_B_4: 🏷 Top 10 Here
+SA_B_5: 💡 Overall Statistik
+SA_B_6: 👤 Pengguna Statistik
+SA_B_7: 🔢 Global Top 10 Statistik
+SA_B_8: 🤖 Bot Statistik
+SG_B_1: ↗️ Open In Pribadi
+SG_B_2: 🔊 Audio
+SG_B_3: 🎥 Video
+ST_B_1: 🔊 Audio Quality
+ST_B_10: '{0} High Quality'
+ST_B_11: '{0} Studio Quality'
+ST_B_12: '{0} SD-360p Quality'
+ST_B_13: '{0} SD-480p Quality'
+ST_B_14: '{0} HD-720p Quality'
+ST_B_15: '{0} FHD-1080p Quality'
+ST_B_16: '{0} QHD-2k Quality'
+ST_B_17: '{0} QHD-4k Quality'
+ST_B_18: ✅ Enabled
+ST_B_19: ❌ Disabled
+ST_B_2: 🎥 Video Quality
+ST_B_20: 👤 Admins
+ST_B_21: 👥 Everyone
+ST_B_22: 📋 Authorized Pengguna List
+ST_B_23: 🔎 Cari Mode
+ST_B_24: ✅ Direct
+ST_B_25: ✅ Inline
+ST_B_26: 👨‍⚖️ Admin Commands
+ST_B_27: 🏘 Grup
+ST_B_28: 🏷 Saluran
+ST_B_29: 🫂 Putar Type
+ST_B_3: 🎩 Auth Pengguna's
+ST_B_30: 🗑 Command Clean
+ST_B_31: 🧑‍🚀 Suggestion Mode
+ST_B_4: 📱 Dashboard
+ST_B_5: ▶️ Putar Mode
+ST_B_6: 🏳️‍🌈 Bahasa
+ST_B_7: 🔄 Clean Mode
+ST_B_8: '{0} Low Quality'
+ST_B_9: '{0} Medium Quality'
+S_B_1: 🗒 Command
+S_B_2: 🔧 Setting
+S_B_3: 💬 Get Bantuan!
+S_B_4: 🔔 Updates
+S_B_5: ✚ Add Me, Let’s Putar! ✚
+S_B_6: 🚀 GitHub Repo
+S_B_7: 👑 The Creator
+S_B_8: 🔎 How to use? Command Menu
+UNBAN_BUTTON: 🆓 Unban assistant
+V_C_1: 🔄 Fetching participants list....
+V_C_2: "**Name:** {0}\n    **ID:** {1}\n    **Penggunaname:** {2}\n    **Video sharing:**\
+  \ {3}\n    **Screen sharing:** {4}\n    **Is hand raised:** {5}\n    **Muted:**\
+  \ {6}\n    **Speaking:** {7}\n    **Left from group:** {8}"
+V_C_3: 🚫 Tidak participants in voice chat.
+V_C_4: '[🔗 You can check all details of voice chat participants from here]({0})'
+V_C_5: ❌ There is no active call in this chat.
+admin_1: 🎶➻ Music is already paused!
+admin_10: ⏭️➻ Music is skipped by {}! Tidak more music in queue
+admin_11: '❌ Kesalahan while changing stream to **{0}**
+
+
+  Please use /skip again.'
+admin_12: 🚫 Unable to skip to a specific track because of enabled loop play. Please
+  disable loop play via `/loop disable` to use this feature.
+admin_13: 🔢 Please use numeric numbers for specific tracks, like 1, 2 or 4 etc.
+admin_14: ⚠️ At least 2 tracks needed in queue to skip to a specific number. Check
+  queue by /queue
+admin_15: ❗ Tidakt enough tracks in queue for the value given by you. Please choose
+  numbers between 1 and {0}
+admin_16: '🚫 Gagal to skip to specific track.
+
+
+  Check left queue by /queue'
+admin_17: '{0}.. ⏳ Please Wait'
+admin_18: '❌ Admin List Tidakt Found
+
+
+  Please reload adminlist via /admincache or /reload'
+admin_19: '🔑 You need to be an admin with manage voice chat rights to perform this.
+
+  If you''re already an admin, reload admincache via /admincache'
+admin_2: 🎶➻ Music is paused by {}!
+admin_20: ✅ Admin cache reloaded successfully.
+admin_21: ❌ Tidakthing inside queue to shuffle
+admin_22: '🚫 Gagal to shuffle.
+
+
+  Check queue: /queue'
+admin_23: '**Antrian Shuffled by {0}**
+
+
+  Check shuffled queue: /queue'
+admin_24: '**Usage:**
+
+  /loop [enable/disable] or [Number between 1-10]
+
+
+  Example: `/loop 5`'
+admin_25: 🔁 Loop enabled by **{0}** for **{1}** times. Bot will now repeat the current
+  playing music on voice chat for **{1}** times
+admin_26: ⚠️ Please use numbers between 1-10 for loop play
+admin_27: 🔁 Loop Putar has been disabled
+admin_28: '📏 Usage:
+
+  /seek or /seekback [Durasi in seconds]'
+admin_29: 🔢 Please use numeric duration seconds like 10-20-30 seconds for seeking
+admin_3: 🎶➻ Music is already resumed.
+admin_30: ❌ Sorry but you can't seek the currently playing stream. It can only be
+  skipped or stopped.
+admin_31: '🚫 Bot is not able to seek due to high duration given. You need to seek
+  to a lower duration and remember that a time of 10 seconds is left after seeking.
+
+
+  Currently played **{0}** mins...'
+admin_32: ⏳➻ Please Wait... Seeking ongoing stream.
+admin_33: ✅➻ Berhasilfully Seeked Streaming to {0} Mins
+admin_34: ❌➻ Gagal to seek the current stream.
+admin_4: 🎶➻ Music is resumed by {}
+admin_5: 🔇➻ Music is already muted
+admin_6: 🔇➻ Music is muted by {}!
+admin_7: 🔊➻ Music is already unmuted
+admin_8: 🔊➻ Music is unmuted by {}!
+admin_9: ⏹️➻ Music is ended/stopped by {}!
+auth_1: 🔒 You can only have 20 users in your group's authorized users list (aul).
+auth_2: ✅ Added to authorized users list of your group.
+auth_3: ⚠️ Already in the authorized users list.
+auth_4: ❌ Removed from authorized users list of this group.
+auth_5: 🚫 Targeted user is not an authorized user.
+auth_6: 🔄 Fetching authorized users...please wait!
+auth_7: '**Authorized users list[aul]:**
+
+
+  '
+auth_8: ┗ Added by:-
+black_1: '**Usage:**
+
+  /blacklistchat [CHAT_ID]'
+black_2: 🚫 Obrolan is already blacklisted.
+black_3: ✅ Obrolan has been successfully blacklisted.
+black_4: '**Usage:**
+
+  /whitelistchat [CHAT_ID]'
+black_5: ✅ Obrolan is already whitelisted.
+black_6: ✅ Obrolan has been successfully whitelisted.
+black_7: '**Blacklisted chats:**
+
+
+  '
+black_8: 🔍 Tidak blacklisted chats.
+block_1: '{0} is already blocked from the bot.'
+block_2: '🚫 Added **{0}** to block list of bot. Pengguna won''t be able to use bot
+  now under any condition.
+
+
+  Check blocked users: /blockedusers'
+block_3: 🆓 Pengguna is already free.
+block_4: ✅ Removed user from the block list. Pengguna will be able to use bot now.
+block_5: 🔍 Tidak blocked users found.
+block_6: ⏳ Getting blocked users list...please wait!
+block_7: '**Blocked users:**
+
+
+  '
+broad_1: '**📢 Broadcasted message in {0} chats with {1} pins from bot.**'
+broad_2: 🔊 Mulaied assistant broadcast...
+broad_3: '**Assistant broadcast:
+
+
+  '
+broad_4: '🗣️ Assistant {0} broadcasted in {1} chats
+
+  '
+broad_5: '**Usage**:
+
+  /broadcast [MESSAGE] or [Reply to a Message]'
+broad_6: ❗ Please provide some text to broadcast.
+broad_7: '**📬 Broadcasted message to {0} users with {1} pins from bot.**'
+call_1: 🤖 Bot requires **admin** permission to invite assistant account to your channel.
+call_10: ⏳ Assistant is on FloodWait due to join/leave please wait {0} seconds.
+call_2: '🚫 Assistant is banned in your group or channel.
+
+  Please unban and play song again
+
+
+  **Assistant username:** @{0}
+
+  **Assistant ID:** {1}'
+call_3: '❗ Exception occurred while inviting assistant account to your.
+
+
+  **Reason**: {0}'
+call_4: 🔗 Bot requires **invite users via link** permission to invite assistant account
+  to your chat group.
+call_5: ⏳ Assistant account will be joining in 5 seconds, please wait...
+call_6: '✅ Assistant account of {0} joined successfully.
+
+
+  Mulaiing music now.'
+call_7: '❌ **Gagal to switch stream**
+
+  Please use /skip to change track again.'
+call_8: 📥 Unduhing next track from playlist....
+call_9: '📉 Assistant is joined too many chats, therefore assistant can''t join here
+
+  Contact [Support Grup]({0}) to fix and inform this problem.'
+cplay_1: '🎶 You can play music in channels from this chat [{0}] to any channel or
+  your chat''s linked channel.
+
+
+  **For linked channel:**
+
+  /{1} linked
+
+
+  **For any other channel:**
+
+  /{1} [channel ID]'
+cplay_2: 🚫 This chat has no linked channel.
+cplay_3: '✅ Saluran defined to {0}
+
+
+  Saluran ID: {1}'
+cplay_4: '❌ Gagal to get channel.
+
+
+  Make sure you have added the bot in your channel and promoted it as admin.
+
+  Change channel via /channelplay or disable channel play mode via /playmode.'
+cplay_5: 🚫 Only channels are supported.
+cplay_6: '🔑 You need to be the **owner** of the channel [{0}] to connect it with this
+  group.
+
+  **Saluran''s owner:** @{1}
+
+
+  Alternatively, you can link your group to that channel and then try connecting with
+  `/channelplay linked`.'
+gban_1: 🚫 You can't gban yourself? Bloody noob!
+gban_10: 🚫 Tidak one is gbanned.
+gban_11: ⏳ Getting gbanned users list...
+gban_2: 🙄 You want me to gban myself?
+gban_3: 🤨 You want to gban my ex?
+gban_4: '{0} is already **gbanned** from the bot.'
+gban_5: '**🌍 Global ban running on BOT database by Team Yukki**
+
+
+  **Gbanning on {0}**
+
+
+  **Expected time**: {1}.'
+gban_6: '**✅ Gbanned successfully on BOT database
+
+
+  Banned **{0}** from **{1}** chats
+
+  **Gbanned by Team Yukki**'
+gban_7: '{0} is not **gbanned**, how can I unban him?'
+gban_8: '**🔓 Unbanning {0}**
+
+
+  Expected time: {1}.'
+gban_9: '**✅ Unbanned successfully on BOT database
+
+
+  Unbanned **{0}** in **{1}** chats
+
+  **Unbanned by TheTeamVivek**'
+general_1: 🔄 Reply to a user's message or give username/user_id.
+general_2: ❌ Kesalahan! Wrong usage of command.
+general_3: '⚠️ Some **exception occurred** while processing your query.
+
+
+  Exception type: {0}'
+general_4: '👤 You''re an anonymous admin in this chat group!
+
+  Revert back to user account for admin rights.'
+general_5: 🔑 You need to be an admin with **manage video chat** rights to perform
+  this action.
+general_6: 📺 Bot isn't streaming on video chat.
+gstats_1: 📊 Getting global stats, this could take some time...
+gstats_10: '**Global stats of {0}**
+
+
+  Select the buttons from below for which you want to check global stats from bot''s
+  servers.'
+gstats_11: '**General stats of {0}**
+
+  Select the buttons from below for which you want to check global stats from bot''s
+  servers.
+
+
+  Use /gstats to check top tracks, chats, users, and many other stuffs.'
+gstats_2: 🚫 Tidak global stats found.
+gstats_3: 📊 Getting global top 10 {0} of the bot, this could take some time...
+gstats_4: '**Total queries on bot:** {0}
+
+
+  {1} has played **{2}** tracks till now with a whopping count of **{3}** times.
+
+
+  **Top {4} tracks:**
+
+  '
+gstats_5: '**Top {0} chats of {1}:**
+
+
+  '
+gstats_6: '**Top {0} users of {1}:**
+
+
+  '
+gstats_7: '🎶 This chat group has played **{0}** tracks till now with a whopping count
+  of **{1}** times.
+
+
+  Top {2} played by this chat group:
+
+
+  '
+gstats_8: 📊 Getting bot's general stats and information.. this could take some time...
+gstats_9: '**Global top 10 stats of the bot**
+
+
+  Select the buttons from below for which you want to check global stats from bot''s
+  servers.'
+help_1: 'Click on the buttons below for more information. If you''re facing any problem
+  you can ask in support chat.
+
+
+  All commands can be used with: /'
+help_2: Contact me in PM for help.
+heroku_1: 🔑 Please make sure your **Heroku API Key**, your **App Name** are configured
+  correctly in Heroku.
+heroku_10: ✅ {0} has been added successfully.
+heroku_11: 🛠️ Only for Heroku apps.
+heroku_12: 🔍 Checking Heroku usage...please wait!
+heroku_13: 🔄 Checking for available updates...
+heroku_14: ⚠️ Git command error.
+heroku_15: ❌ Invalid git repository.
+heroku_2: 📜 You can only get logs of Heroku apps.
+heroku_3: '**Usage:**
+
+  /get_var [Var Name]'
+heroku_4: 🚫 Unable to find any such var.
+heroku_5: ❌ .env file not found.
+heroku_6: '**Usage:**
+
+  /del_var [Var Name]'
+heroku_7: ✅ {0} deleted.
+heroku_8: '**Usage:**
+
+  /set_var [Var Name] [Var Value]'
+heroku_9: ✅ {0} has been updated successfully.
+log_1: '**Usage:**
+
+  /logger [enable|disable]'
+log_2: ✅ Enabled logging.
+log_3: ❌ Disabled logging.
+logger_text: '**{bot_mention} Putar Log**
+
+
+  **Obrolan ID:** `{chat_id}`
+
+  **Obrolan Name:** {title}
+
+  **Obrolan Penggunaname:** {chatusername}
+
+
+  **Pengguna ID:** `{sender_id}`
+
+  **Name:** {user_mention}
+
+  **Penggunaname:** {username}
+
+
+  **Query:** {query}
+
+  **Streaming Type:** {streamtype}'
+lyrics_1: '**USAGE:**
+
+
+  /lyrics [music name]'
+lyrics_2: 🔍 searching lyrics...
+lyrics_3: '❌ Gagal to fetch lyrics 🥲.
+
+
+  **Tried searching for:** {0}'
+lyrics_4: Click on the button below and get searched lyrics to avoid long spam types
+  lyrics search.
+maint_1: '**Usage:**
+
+  /maintenance [enable|disable]'
+maint_2: 🔧 Enabled for maintenance.
+maint_3: 🔧 Maintenance mode disabled.
+maint_4: 🛠️ The bot is under maintenance. Visit support to know the reason.
+maint_5: Maintenance Mode is already Disabled.
+maint_6: Maintenance Mode is already enabled.
+misc_1: 🤖 Bot automatically cleared the queue and left the voice chat because no one
+  was listening to songs in the voice chat.
+name: 🇮🇩 Bahasa Indonesia
+pbot_1: '**Usage:**
+
+  /authorize [CHAT_ID]'
+pbot_10: 🤖 Pribadi chat
+pbot_11: 🔍 Tidak authorized chats found.
+pbot_12: '🚫 Pribadi bot mode is disabled.
+
+
+  To use your bot as a private bot make sure to set **PRIVATE_BOT_MODE** = **TRUE**'
+pbot_13: '
+
+  **<b>Unfetched Obrolans:</b>**
+
+
+  '
+pbot_2: '**Usage:**
+
+  /unauthorize [CHAT_ID]'
+pbot_3: ✅ Added given chat to authorized list.
+pbot_4: ✅ Removed given chat from authorized list.
+pbot_5: 🔒 Obrolan is already in the authorized list.
+pbot_6: 🚫 Tidak such chat exists in the authorized list.
+pbot_7: '❌ Gagal to verify chat_id.
+
+
+  Make sure it''s numeric and in correct format. Don''t use chat usernames or links.'
+pbot_8: ⏳ Harap tunggu... Fetching authorized chats...
+pbot_9: '**<b>Fetched Obrolans:</b>**
+
+
+  '
+ping_1: » {0} is pinging...
+ping_2: "**» PONG**: `{0}`ms \n\n<b><u>{1} system stat's :</u></b>\n\n\U0001F30B Uptime\
+  \ : {2}\n\U0001F30B RAM : {3} \n\U0001F30B CPU : {4} \n\U0001F30B Disk : {5} \n\U0001F30B\
+  \ Py-tgcalls : `{6} ms`"
+play_1: 🔄 **Memproses...**
+play_10: '📋 **YouTube playlist feature**
+
+
+  Select the mod
