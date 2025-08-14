@@ -12,9 +12,21 @@ import os
 import traceback
 from random import randint
 # --- ensure db[chat_id][0] always exists ---
-def ensure_current_slot(chat_id: int) -> dict:
 
-# --- helper to send or edit the streaming message ---
+# --- ensure db[chat_id][0] exists and is a dict ---
+def ensure_current_slot(chat_id: int) -> dict:
+    if chat_id not in db:
+        db[chat_id] = []
+    if not isinstance(db[chat_id], list):
+        db[chat_id] = []
+    if not db[chat_id]:
+        db[chat_id].append({})
+    if not isinstance(db[chat_id][0], dict):
+        db[chat_id][0] = {}
+    return db[chat_id][0]
+
+
+# --- helper to send or EDIT the streaming message safely ---
 async def send_or_edit_stream_photo(
     chat_id: int,
     target_chat_id: int,
@@ -27,12 +39,14 @@ async def send_or_edit_stream_photo(
     msg = slot.get("mystic")
     if msg:
         try:
+            # Try to edit existing message media and caption
             await msg.edit_media(InputMediaPhoto(photo))
             await msg.edit_caption(caption, reply_markup=reply_markup)
             slot["markup"] = markup_tag
             return msg
         except Exception:
-            pass
+            pass  # fall back to sending a new message
+
     new_msg = await app.send_photo(
         target_chat_id,
         photo=photo,
@@ -42,15 +56,7 @@ async def send_or_edit_stream_photo(
     slot["mystic"] = new_msg
     slot["markup"] = markup_tag
     return new_msg
-    if chat_id not in db:
-        db[chat_id] = []
-    if not isinstance(db[chat_id], list):
-        db[chat_id] = []
-    if not db[chat_id]:
-        db[chat_id].append({})
-    if not isinstance(db[chat_id][0], dict):
-        db[chat_id][0] = {}
-    return db[chat_id][0]
+
 
 
 from pyrogram.types import InlineKeyboardMarkup, InputMediaPhoto
