@@ -251,8 +251,8 @@ async def stream(
                 ),
                 reply_markup=InlineKeyboardMarkup(button),
             )
-            ensure_current_slot(chat_id)[\"mystic\"] = run
-            ensure_current_slot(chat_id)[\"markup\"] = "stream"
+            ensure_current_slot(chat_id)["mystic"] = run
+            ensure_current_slot(chat_id)["markup"] = "stream"
 
     elif "saavn" in streamtype:
         if streamtype == "saavn_track":
