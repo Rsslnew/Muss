@@ -140,8 +140,8 @@ async def stream(
                     ),
                     reply_markup=InlineKeyboardMarkup(button),
                 )
-                ensure_current_slot(chat_id)[\"mystic\"] = run
-                ensure_current_slot(chat_id)[\"markup\"] = "stream"
+                ensure_current_slot(chat_id)["mystic"] = run
+                ensure_current_slot(chat_id)["markup"] = "stream"
         if count == 0:
             return
         else:
@@ -251,8 +251,8 @@ async def stream(
                 ),
                 reply_markup=InlineKeyboardMarkup(button),
             )
-            ensure_current_slot(chat_id)["mystic"] = run
-            ensure_current_slot(chat_id)["markup"] = "stream"
+            ensure_current_slot(chat_id)[\"mystic\"] = run
+            ensure_current_slot(chat_id)[\"markup\"] = "stream"
 
     elif "saavn" in streamtype:
         if streamtype == "saavn_track":
@@ -372,8 +372,8 @@ async def stream(
                         ),
                         reply_markup=InlineKeyboardMarkup(button),
                     )
-                    ensure_current_slot(chat_id)["mystic"] = run
-                    ensure_current_slot(chat_id)["markup"] = "tg"
+                    ensure_current_slot(chat_id)[\"mystic\"] = run
+                    ensure_current_slot(chat_id)[\"markup\"] = "tg"
             if count == 0:
                 return
             else:
