@@ -63,14 +63,6 @@ links = {}
 logger = logging.getLogger(__name__)
 
 
-
-AUDIO_FFMPEG_FILTERS = (
-    'dynaudnorm=f=150:g=12,'
-    'loudnorm=I=-14:TP=-1.5:LRA=11,'
-    'alimiter=limit=-1.5:level=disabled,'
-    'highpass=f=35,lowpass=f=17000'
-)
-
 async def _clear_(chat_id):
     popped = db.pop(chat_id, None)
     if popped:
@@ -149,20 +141,20 @@ class Call:
                 link,
                 audio_parameters=audio_stream_quality,
                 video_parameters=video_stream_quality,
-             ffmpeg_parameters=f'-af "{AUDIO_FFMPEG_FILTERS}"',)
+            )
         elif image and config.PRIVATE_BOT_MODE:
             stream = MediaStream(
                 image,
                 audio_path=link,
                 audio_parameters=audio_stream_quality,
                 video_parameters=video_stream_quality,
-             ffmpeg_parameters=f'-af "{AUDIO_FFMPEG_FILTERS}"',)
+            )
         else:
             stream = MediaStream(
                 link,
                 audio_parameters=audio_stream_quality,
                 video_flags=MediaStream.Flags.IGNORE,
-             ffmpeg_parameters=f'-af "{AUDIO_FFMPEG_FILTERS}"',)
+            )
 
         await assistant.play(chat_id, stream, config=call_config)
 
@@ -176,13 +168,13 @@ class Call:
                 file_path,
                 audio_parameters=audio_stream_quality,
                 video_parameters=video_stream_quality,
-                ffmpeg_parameters=f'-ss {to_seek} -to {duration} -af "{AUDIO_FFMPEG_FILTERS}"',
+                ffmpeg_parameters=f"-ss {to_seek} -to {duration}",
             )
             if mode == "video"
             else MediaStream(
                 file_path,
                 audio_parameters=audio_stream_quality,
-                ffmpeg_parameters=f'-ss {to_seek} -to {duration} -af "{AUDIO_FFMPEG_FILTERS}"',
+                ffmpeg_parameters=f"-ss {to_seek} -to {duration}",
                 video_flags=MediaStream.Flags.IGNORE,
             )
         )
@@ -302,20 +294,20 @@ class Call:
                 link,
                 audio_parameters=audio_stream_quality,
                 video_parameters=video_stream_quality,
-             ffmpeg_parameters=f'-af "{AUDIO_FFMPEG_FILTERS}"',)
+            )
         elif image and config.PRIVATE_BOT_MODE:
             stream = MediaStream(
                 image,
                 audio_path=link,
                 audio_parameters=audio_stream_quality,
                 video_parameters=video_stream_quality,
-             ffmpeg_parameters=f'-af "{AUDIO_FFMPEG_FILTERS}"',)
+            )
         else:
             stream = MediaStream(
                 link,
                 audio_parameters=audio_stream_quality,
                 video_flags=MediaStream.Flags.IGNORE,
-             ffmpeg_parameters=f'-af "{AUDIO_FFMPEG_FILTERS}"',)
+            )
 
         try:
             await assistant.play(
@@ -404,7 +396,7 @@ class Call:
                         link,
                         audio_parameters=audio_stream_quality,
                         video_parameters=video_stream_quality,
-                     ffmpeg_parameters=f'-af "{AUDIO_FFMPEG_FILTERS}"',)
+                    )
                 else:
                     try:
                         image = await youtube.thumbnail(videoid, True)
@@ -416,13 +408,13 @@ class Call:
                             audio_path=link,
                             audio_parameters=audio_stream_quality,
                             video_parameters=video_stream_quality,
-                         ffmpeg_parameters=f'-af "{AUDIO_FFMPEG_FILTERS}"',)
+                        )
                     else:
                         stream = MediaStream(
                             link,
                             audio_parameters=audio_stream_quality,
                             video_flags=MediaStream.Flags.IGNORE,
-                         ffmpeg_parameters=f'-af "{AUDIO_FFMPEG_FILTERS}"',)
+                        )
                 try:
                     await client.play(chat_id, stream, config=call_config)
                 except Exception:
@@ -488,7 +480,7 @@ class Call:
                         file_path,
                         audio_parameters=audio_stream_quality,
                         video_parameters=video_stream_quality,
-                     ffmpeg_parameters=f'-af "{AUDIO_FFMPEG_FILTERS}"',)
+                    )
                 else:
                     try:
                         image = await youtube.thumbnail(videoid, True)
@@ -500,13 +492,13 @@ class Call:
                             audio_path=file_path,
                             audio_parameters=audio_stream_quality,
                             video_parameters=video_stream_quality,
-                         ffmpeg_parameters=f'-af "{AUDIO_FFMPEG_FILTERS}"',)
+                        )
                     else:
                         stream = MediaStream(
                             file_path,
                             audio_parameters=audio_stream_quality,
                             video_flags=MediaStream.Flags.IGNORE,
-                         ffmpeg_parameters=f'-af "{AUDIO_FFMPEG_FILTERS}"',)
+                        )
                 try:
                     await client.play(chat_id, stream, config=call_config)
                 except Exception:
@@ -536,13 +528,13 @@ class Call:
                         videoid,
                         audio_parameters=audio_stream_quality,
                         video_parameters=video_stream_quality,
-                     ffmpeg_parameters=f'-af "{AUDIO_FFMPEG_FILTERS}"',)
+                    )
                     if str(streamtype) == "video"
                     else MediaStream(
                         videoid,
                         audio_parameters=audio_stream_quality,
                         video_flags=MediaStream.Flags.IGNORE,
-                     ffmpeg_parameters=f'-af "{AUDIO_FFMPEG_FILTERS}"',)
+                    )
                 )
                 try:
                     await client.play(chat_id, stream, config=call_config)
@@ -581,7 +573,7 @@ class Call:
                         queued,
                         audio_parameters=audio_stream_quality,
                         video_parameters=video_stream_quality,
-                     ffmpeg_parameters=f'-af "{AUDIO_FFMPEG_FILTERS}"',)
+                    )
                 else:
                     if image and config.PRIVATE_BOT_MODE:
                         stream = MediaStream(
@@ -589,13 +581,13 @@ class Call:
                             audio_path=queued,
                             audio_parameters=audio_stream_quality,
                             video_parameters=video_stream_quality,
-                         ffmpeg_parameters=f'-af "{AUDIO_FFMPEG_FILTERS}"',)
+                        )
                     else:
                         stream = MediaStream(
                             queued,
                             audio_parameters=audio_stream_quality,
                             video_flags=MediaStream.Flags.IGNORE,
-                         ffmpeg_parameters=f'-af "{AUDIO_FFMPEG_FILTERS}"',)
+                        )
                 try:
                     await client.play(chat_id, stream, config=call_config)
                 except Exception:
