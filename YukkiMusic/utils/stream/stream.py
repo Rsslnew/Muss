@@ -78,6 +78,8 @@ from YukkiMusic.utils.inline.playlist import close_markup
 from YukkiMusic.utils.pastebin import Yukkibin
 from YukkiMusic.utils.stream.queue import put_queue, put_queue_index
 from YukkiMusic.utils.thumbnails import gen_qthumb, gen_thumb
+from pyrogram.types import InlineKeyboardMarkup, InputMediaPhoto
+from __future__ import annotations
 
 
 async def stream(
