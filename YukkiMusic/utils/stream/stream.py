@@ -251,8 +251,8 @@ async def stream(
                 ),
                 reply_markup=InlineKeyboardMarkup(button),
             )
-            ensure_current_slot(chat_id)[\"mystic\"] = run
-            ensure_current_slot(chat_id)[\"markup\"] = "stream"
+            ensure_current_slot(chat_id)["mystic"] = run
+            ensure_current_slot(chat_id)["markup"] = "stream"
 
     elif "saavn" in streamtype:
         if streamtype == "saavn_track":
@@ -311,8 +311,8 @@ async def stream(
                     ),
                     reply_markup=InlineKeyboardMarkup(button),
                 )
-                ensure_current_slot(chat_id)[\"mystic\"] = run
-                ensure_current_slot(chat_id)[\"markup\"] = "tg"
+                ensure_current_slot(chat_id)["mystic"] = run
+                ensure_current_slot(chat_id)["markup"] = "tg"
 
         elif streamtype == "saavn_playlist":
             msg = f"{_['playlist_16']}\n\n"
@@ -372,8 +372,8 @@ async def stream(
                         ),
                         reply_markup=InlineKeyboardMarkup(button),
                     )
-                    ensure_current_slot(chat_id)[\"mystic\"] = run
-                    ensure_current_slot(chat_id)[\"markup\"] = "tg"
+                    ensure_current_slot(chat_id)["mystic"] = run
+                    ensure_current_slot(chat_id)["markup"] = "tg"
             if count == 0:
                 return
             else:
@@ -438,8 +438,8 @@ async def stream(
                 ),
                 reply_markup=InlineKeyboardMarkup(button),
             )
-            ensure_current_slot(chat_id)[\"mystic\"] = run
-            ensure_current_slot(chat_id)[\"markup\"] = "tg"
+            ensure_current_slot(chat_id)["mystic"] = run
+            ensure_current_slot(chat_id)["markup"] = "tg"
     elif streamtype == "telegram":
         file_path = result["path"]
         link = result["link"]
@@ -488,8 +488,8 @@ async def stream(
                 caption=_["stream_1"].format(title, link, duration_min, user_name),
                 reply_markup=InlineKeyboardMarkup(button),
             )
-            ensure_current_slot(chat_id)[\"mystic\"] = run
-            ensure_current_slot(chat_id)[\"markup\"] = "tg"
+            ensure_current_slot(chat_id)["mystic"] = run
+            ensure_current_slot(chat_id)["markup"] = "tg"
     elif streamtype == "live":
         link = result["link"]
         vidid = result["vidid"]
@@ -552,8 +552,8 @@ async def stream(
                 ),
                 reply_markup=InlineKeyboardMarkup(button),
             )
-            ensure_current_slot(chat_id)[\"mystic\"] = run
-            ensure_current_slot(chat_id)[\"markup\"] = "tg"
+            ensure_current_slot(chat_id)["mystic"] = run
+            ensure_current_slot(chat_id)["markup"] = "tg"
     elif streamtype == "index":
         link = result
         title = "Index or M3u8 Link"
@@ -600,6 +600,6 @@ async def stream(
                 caption=_["stream_2"].format(user_name),
                 reply_markup=InlineKeyboardMarkup(button),
             )
-            ensure_current_slot(chat_id)[\"mystic\"] = run
-            ensure_current_slot(chat_id)[\"markup\"] = "tg"
+            ensure_current_slot(chat_id)["mystic"] = run
+            ensure_current_slot(chat_id)["markup"] = "tg"
             await mystic.delete()
