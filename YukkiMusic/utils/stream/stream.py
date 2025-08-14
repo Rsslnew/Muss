@@ -372,8 +372,8 @@ async def stream(
                         ),
                         reply_markup=InlineKeyboardMarkup(button),
                     )
-                    ensure_current_slot(chat_id)[\"mystic\"] = run
-                    ensure_current_slot(chat_id)[\"markup\"] = "tg"
+                    ensure_current_slot(chat_id)["mystic"] = run
+                    ensure_current_slot(chat_id)["markup"] = "tg"
             if count == 0:
                 return
             else:
