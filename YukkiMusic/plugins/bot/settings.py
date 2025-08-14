@@ -11,6 +11,7 @@ from pyrogram import filters
 from pyrogram.enums import ChatType
 from pyrogram.errors import MessageNotModified, PeerIdInvalid, QueryIdInvalid
 from pyrogram.types import InlineKeyboardButton, InlineKeyboardMarkup, Message
+from YukkiMusic.plugins.tools.languages import lanuages_keyboard
 
 from config import BANNED_USERS, CLEANMODE_DELETE_MINS, OWNER_ID
 from strings import command
@@ -500,3 +501,18 @@ async def authusers_mar(client, query, _):
         )
     except MessageNotModified:
         return
+
+
+@app.on_message(command("LANGUAGE_COMMAND") & ~BANNED_USERS)
+@language
+async def language_alias_in_settings(client, message: Message, _):
+    # Alias cepat untuk membuka pemilihan bahasa langsung dari /language
+    keyboard = lanuages_keyboard(_)
+    try:
+        title = message.chat.title if hasattr(message.chat, "title") and message.chat.title else "Chat"
+        chat_id = message.chat.id
+        text = _["setting_1"].format(title, chat_id) if "setting_1" in _ else "Pilih bahasa untuk bot:"
+    except Exception:
+        text = "Pilih bahasa untuk bot:"
+    await message.reply_text(text, reply_markup=keyboard)
+
