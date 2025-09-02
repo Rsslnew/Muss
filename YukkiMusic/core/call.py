@@ -67,7 +67,6 @@ async def _clear_(chat_id: int):
 
 
 def _media_stream_audio(path: str, ap=None, ffmpeg_parameters: str | None = None) -> MediaStream:
-    """Bangun MediaStream audio-only; jangan set audio_parameters kalau None."""
     kwargs = {}
     if ap is not None:
         kwargs["audio_parameters"] = ap
@@ -78,7 +77,6 @@ def _media_stream_audio(path: str, ap=None, ffmpeg_parameters: str | None = None
 
 
 def _media_stream_video(path: str, ap=None, vp=None, ffmpeg_parameters: str | None = None) -> MediaStream:
-    """Bangun MediaStream video; parameter opsional jika None."""
     kwargs = {}
     if ap is not None:
         kwargs["audio_parameters"] = ap
@@ -90,7 +88,6 @@ def _media_stream_video(path: str, ap=None, vp=None, ffmpeg_parameters: str | No
 
 
 def _media_stream_image_audio(image: str, audio_path: str, ap=None, vp=None) -> MediaStream:
-    """Bangun MediaStream gambar+audio (untuk PRIVATE_BOT_MODE)."""
     kwargs = {}
     if ap is not None:
         kwargs["audio_parameters"] = ap
@@ -104,7 +101,7 @@ class Call:
         self.calls = []
         for client in userbot.clients:
             self.calls.append(PyTgCalls(client, cache_duration=100))
-        # set untuk menandai sesi yang baru saja memainkan silence fallback
+        # menandai sesi yang baru saja memainkan silence fallback
         self.silence_sessions = set()
 
     # =========================
@@ -121,7 +118,7 @@ class Call:
                 "ffmpeg",
                 "-f", "lavfi",
                 "-i", "anullsrc=cl=mono:r=48000",
-                "-t", "8",  # sedikit lebih lama agar tidak 'kedip'
+                "-t", "8",
                 "-acodec", "libopus",
                 "-b:a", "64k",
                 "-y", path,
@@ -142,16 +139,15 @@ class Call:
     ):
         """
         Coba play stream. Jika ffprobe error:
-          1) Jika alt_audio_path ada (kasus stream video), auto-downgrade ke AUDIO-only.
+          1) Kalau alt_audio_path ada (kasus video), auto-downgrade ke AUDIO-only.
           2) Jika masih gagal, play SILENCE dan tandai agar stream_end pertama diabaikan.
         """
         try:
             return await assistant_or_client.play(chat_id, stream, config=call_config)
         except (json.JSONDecodeError, ProcessLookupError):
-            # diam saja; lanjut ke fallback
             pass
 
-        # 1) Downgrade ke AUDIO kalau disediakan (biasanya untuk stream video)
+        # 1) Turun ke audio-only bila sumber video gagal
         if alt_audio_path:
             try:
                 if audio_params is not None:
@@ -167,10 +163,9 @@ class Call:
                     )
                 return await assistant_or_client.play(chat_id, alt_stream, config=call_config)
             except Exception:
-                # lanjut ke silence
                 pass
 
-        # 2) Fallback ke silence
+        # 2) Fallback: silence
         try:
             fallback_path = await self._ensure_silence_file()
             if audio_params is not None:
@@ -501,8 +496,7 @@ class Call:
                 thumbnail = None
                 try:
                     if youtube.use_fallback:
-                        # FIX: gunakan url/id pasti, bukan title[:12]
-                        url_or_id = check[0].get("url") or videoid
+                        url_or_id = check[0].get("url") or f"https://www.youtube.com/watch?v={videoid}"
                         file_path, _data, is_video = await fallback.download(
                             url_or_id,
                             video=is_video,
@@ -522,7 +516,7 @@ class Call:
                             )
                         except Exception:
                             youtube.use_fallback = True
-                            url_or_id = check[0].get("url") or videoid
+                            url_or_id = check[0].get("url") or f"https://www.youtube.com/watch?v={videoid}"
                             file_path, _data, is_video = await fallback.download(
                                 url_or_id,
                                 video=(True if str(streamtype) == "video" else False),
@@ -714,7 +708,7 @@ class Call:
             async def stream_end_handler(client, update: StreamEnded):
                 if not update.stream_type == StreamEnded.Type.AUDIO:
                     return
-                # Jika baru saja mainkan silence sebagai fallback, abaikan 1x agar tidak auto-leave
+                # Abaikan stream_end yang muncul dari silence fallback
                 if update.chat_id in self.silence_sessions:
                     self.silence_sessions.discard(update.chat_id)
                     return
