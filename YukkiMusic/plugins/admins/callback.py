@@ -1,12 +1,3 @@
-#
-# Copyright (C) 2024-2025 by TheTeamVivek@Github, < https://github.com/TheTeamVivek >.
-#
-# This file is part of < https://github.com/TheTeamVivek/YukkiMusic > project,
-# and is released under the MIT License.
-# Please see < https://github.com/TheTeamVivek/YukkiMusic/blob/master/LICENSE >
-#
-# All rights reserved.
-#
 import random
 
 from pyrogram import filters
@@ -60,14 +51,38 @@ from YukkiMusic.utils.thumbnails import gen_thumb
 wrong = {}
 
 
+# ---------- Helpers aman untuk parsing callback ----------
+
+def _get_payload(data: str) -> str | None:
+    """Ambil payload setelah action pada callback_data.
+    Contoh: 'ADMIN cmd|123' -> 'cmd|123'
+    """
+    data = (data or "").strip()
+    parts = data.split(maxsplit=1)
+    return parts[1] if len(parts) > 1 else None
+
+
+def _split_fields(payload: str, n: int) -> list[str | None]:
+    """Pisah payload dengan '|' dan pastikan panjang n (isi sisa dengan None)."""
+    if payload is None:
+        return [None] * n
+    pieces = payload.split("|")
+    if len(pieces) < n:
+        pieces += [None] * (n - len(pieces))
+    return pieces[:n]
+
+
 @app.on_callback_query(filters.regex("PanelMarkup") & ~BANNED_USERS)
 @languageCB
 async def markup_panel(client, query, _):
     await query.answer()
-    callback_data = query.data.strip()
-    callback_request = callback_data.split(None, 1)[1]
-    videoid, chat_id = callback_request.split("|")
-    chat_id = query.message.chat.id
+    payload = _get_payload(query.data)
+    if not payload:
+        # payload kosong → jangan crash
+        await query.answer("Callback tidak lengkap.", show_alert=False)
+        return
+    videoid, chat_id = _split_fields(payload, 2)
+    chat_id = query.message.chat.id  # pakai chat saat ini
     buttons = panel_markup_1(_, videoid, chat_id)
     try:
         await query.edit_message_reply_markup(
@@ -84,13 +99,12 @@ async def markup_panel(client, query, _):
 @languageCB
 async def main_markup_(client, query, _):
     await query.answer()
-    callback_data = query.data.strip()
-    callback_request = callback_data.split(None, 1)[1]
-    videoid, chat_id = callback_request.split("|")
-    if videoid == str(None):
-        buttons = telegram_markup(_, chat_id)
-    else:
-        buttons = stream_markup(_, videoid, chat_id)
+    payload = _get_payload(query.data)
+    if not payload:
+        await query.answer("Callback tidak lengkap.", show_alert=False)
+        return
+    videoid, chat_id = _split_fields(payload, 2)
+    buttons = telegram_markup(_, chat_id) if videoid == str(None) else stream_markup(_, videoid, chat_id)
     chat_id = query.message.chat.id
     try:
         await query.edit_message_reply_markup(
@@ -107,25 +121,35 @@ async def main_markup_(client, query, _):
 @languageCB
 async def pages_markup(client, query, _):
     await query.answer()
-    callback_data = query.data.strip()
-    callback_request = callback_data.split(None, 1)[1]
-    state, pages, videoid, chat = callback_request.split("|")
-    chat_id = int(chat)
-    pages = int(pages)
+    payload = _get_payload(query.data)
+    if not payload:
+        await query.answer("Callback tidak lengkap.", show_alert=False)
+        return
+    state, pages_s, videoid, chat = _split_fields(payload, 4)
+    try:
+        pages = int(pages_s)
+    except Exception:
+        pages = 0
+    try:
+        chat_id = int(chat)
+    except Exception:
+        chat_id = query.message.chat.id
+
     if state == "Forw":
         if pages == 0:
             buttons = panel_markup_2(_, videoid, chat_id)
-        if pages == 2:
+        elif pages == 2:
             buttons = panel_markup_1(_, videoid, chat_id)
-        if pages == 1:
+        else:  # pages == 1
             buttons = panel_markup_3(_, videoid, chat_id)
-    if state == "Back":
+    else:  # "Back" atau lainnya
         if pages == 2:
             buttons = panel_markup_2(_, videoid, chat_id)
-        if pages == 1:
+        elif pages == 1:
             buttons = panel_markup_1(_, videoid, chat_id)
-        if pages == 0:
+        else:  # pages == 0
             buttons = panel_markup_3(_, videoid, chat_id)
+
     try:
         await query.edit_message_reply_markup(
             reply_markup=InlineKeyboardMarkup(buttons)
@@ -137,12 +161,19 @@ async def pages_markup(client, query, _):
 @app.on_callback_query(filters.regex("ADMIN") & ~BANNED_USERS)
 @languageCB
 async def admin_callback(client, query, _):
-    callback_data = query.data.strip()
-    callback_request = callback_data.split(None, 1)[1]
-    command, chat = callback_request.split("|")
-    chat_id = int(chat)
+    payload = _get_payload(query.data)
+    if not payload:
+        await query.answer("Callback tidak lengkap.", show_alert=False)
+        return
+    command, chat = _split_fields(payload, 2)
+    try:
+        chat_id = int(chat)
+    except Exception:
+        chat_id = query.message.chat.id
+
     if not await is_active_chat(chat_id):
         return await query.answer(_["general_6"], show_alert=True)
+
     mention = query.from_user.mention
     is_non_admin = await is_nonadmin_chat(query.message.chat.id)
     if not is_non_admin:
@@ -150,9 +181,9 @@ async def admin_callback(client, query, _):
             admins = adminlist.get(query.message.chat.id)
             if not admins:
                 return await query.answer(_["admin_18"], show_alert=True)
-            else:
-                if query.from_user.id not in admins:
-                    return await query.answer(_["admin_19"], show_alert=True)
+            if query.from_user.id not in admins:
+                return await query.answer(_["admin_19"], show_alert=True)
+
     if command == "Pause":
         if not await is_music_playing(chat_id):
             return await query.answer(_["admin_1"], show_alert=True)
@@ -162,6 +193,7 @@ async def admin_callback(client, query, _):
         await query.message.reply_text(
             _["admin_2"].format(mention), disable_web_page_preview=True
         )
+
     elif command == "Resume":
         if await is_music_playing(chat_id):
             return await query.answer(_["admin_3"], show_alert=True)
@@ -171,10 +203,11 @@ async def admin_callback(client, query, _):
         await query.message.reply_text(
             _["admin_4"].format(mention), disable_web_page_preview=True
         )
-    elif command == "Stop" or command == "End":
+
+    elif command in {"Stop", "End"}:
         try:
             check = db.get(chat_id)
-            if check[0].get("mystic"):
+            if check and check[0].get("mystic"):
                 await check[0].get("mystic").delete()
         except Exception:
             pass
@@ -184,6 +217,7 @@ async def admin_callback(client, query, _):
         await query.message.reply_text(
             _["admin_9"].format(mention), disable_web_page_preview=True
         )
+
     elif command == "Mute":
         if await is_muted(chat_id):
             return await query.answer(_["admin_5"], show_alert=True)
@@ -193,6 +227,7 @@ async def admin_callback(client, query, _):
         await query.message.reply_text(
             _["admin_6"].format(mention), disable_web_page_preview=True
         )
+
     elif command == "Unmute":
         if not await is_muted(chat_id):
             return await query.answer(_["admin_7"], show_alert=True)
@@ -202,6 +237,7 @@ async def admin_callback(client, query, _):
         await query.message.reply_text(
             _["admin_8"].format(mention), disable_web_page_preview=True
         )
+
     elif command == "Loop":
         await query.answer()
         await set_loop(chat_id, 3)
@@ -215,7 +251,6 @@ async def admin_callback(client, query, _):
             popped = check.pop(0)
         except Exception:
             return await query.answer(_["admin_22"], show_alert=True)
-        check = db.get(chat_id)
         if not check:
             check.insert(0, popped)
             return await query.answer(_["admin_22"], show_alert=True)
@@ -225,7 +260,8 @@ async def admin_callback(client, query, _):
         await query.message.reply_text(
             _["admin_23"].format(mention), disable_web_page_preview=True
         )
-    elif command in ["Skip", "Replay"]:
+
+    elif command in {"Skip", "Replay"}:
         check = db.get(chat_id)
         txt = f"» Track {command.lower()}ed by {mention} !"
 
@@ -249,7 +285,7 @@ async def admin_callback(client, query, _):
                     _["admin_10"].format(mention), disable_web_page_preview=True
                 )
                 return await Yukki.stop_stream(chat_id)
-        elif command == "Replay":
+        else:  # Replay
             db[chat_id][0]["played"] = 0
 
         await query.answer()
@@ -261,6 +297,7 @@ async def admin_callback(client, query, _):
         duration_min = check[0]["dur"]
         status = True if str(streamtype) == "video" else None
         db[chat_id][0]["played"] = 0
+
         if "live_" in queued:
             n, link = await youtube.video(videoid, True)
             if n == 0:
@@ -282,6 +319,7 @@ async def admin_callback(client, query, _):
             db[chat_id][0]["mystic"] = run
             db[chat_id][0]["markup"] = "tg"
             await query.edit_message_text(txt)
+
         elif "vid_" in queued:
             flink = f"https://t.me/{app.username}?start=info_{videoid}"
             thumbnail = None
@@ -297,7 +335,6 @@ async def admin_callback(client, query, _):
                     title = _data.get("title", title)
                     thumbnail = _data.get("thumb")
                     flink = _data.get("url", flink)
-
                     duration_min = _data.get("duration_min", duration_min)
                 else:
                     try:
@@ -312,7 +349,6 @@ async def admin_callback(client, query, _):
                         title = _data.get("title", title)
                         thumbnail = _data.get("thumb")
                         flink = _data.get("url", flink)
-
                         duration_min = _data.get("duration_min", duration_min)
             except Exception:
                 return await mystic.edit_text(_["call_7"])
@@ -337,6 +373,7 @@ async def admin_callback(client, query, _):
             db[chat_id][0]["markup"] = "stream"
             await query.edit_message_text(txt)
             await mystic.delete()
+
         elif "index_" in queued:
             try:
                 await Yukki.skip_stream(chat_id, videoid, video=status)
@@ -351,6 +388,7 @@ async def admin_callback(client, query, _):
             db[chat_id][0]["mystic"] = run
             db[chat_id][0]["markup"] = "tg"
             await query.edit_message_text(txt)
+
         else:
             try:
                 await Yukki.skip_stream(chat_id, queued, video=status)
@@ -413,6 +451,7 @@ async def admin_callback(client, query, _):
                 db[chat_id][0]["mystic"] = run
                 db[chat_id][0]["markup"] = "stream"
             await query.edit_message_text(txt)
+
     else:
         playing = db.get(chat_id)
         if not playing:
@@ -424,11 +463,9 @@ async def admin_callback(client, query, _):
         if "index_" in file_path or "live_" in file_path:
             return await query.answer(_["admin_30"], show_alert=True)
         duration_played = int(playing[0]["played"])
-        if int(command) in [1, 2]:
-            duration_to_skip = 10
-        else:
-            duration_to_skip = 30
+        duration_to_skip = 10 if int(command) in [1, 2] else 30
         duration = playing[0]["dur"]
+
         if int(command) in [1, 3]:
             if (duration_played - duration_to_skip) <= 10:
                 bet = seconds_to_min(duration_played)
@@ -445,6 +482,7 @@ async def admin_callback(client, query, _):
                     show_alert=True,
                 )
             to_seek = duration_played + duration_to_skip + 1
+
         await query.answer()
         mystic = await query.message.reply_text(_["admin_32"])
         if "vid_" in file_path:
@@ -472,9 +510,11 @@ async def admin_callback(client, query, _):
 @app.on_callback_query(filters.regex("MusicStream") & ~BANNED_USERS)
 @languageCB
 async def play_music(client, query, _):
-    callback_data = query.data.strip()
-    callback_request = callback_data.split(None, 1)[1]
-    vidid, user_id, mode, cplay, fplay = callback_request.split("|")
+    payload = _get_payload(query.data)
+    if not payload:
+        await query.answer("Callback tidak lengkap.", show_alert=False)
+        return
+    vidid, user_id, mode, cplay, fplay = _split_fields(payload, 5)
     if query.from_user.id != int(user_id):
         try:
             return await query.answer(_["playcb_1"], show_alert=True)
@@ -518,6 +558,7 @@ async def play_music(client, query, _):
         )
     video = True if mode == "v" else None
     ffplay = True if fplay == "f" else None
+
     try:
         await stream(
             _,
@@ -533,36 +574,19 @@ async def play_music(client, query, _):
         )
     except Exception as e:
         ex_type = type(e).__name__
-        err = e if ex_type == "AssistantErr" else _[
-            "general_3"].format(ex_type)
+        err = e if ex_type == "AssistantErr" else _["general_3"].format(ex_type)
         return await mystic.edit_text(err)
     return await mystic.delete()
-
-
-@app.on_callback_query(filters.regex("AnonymousAdmin") & ~BANNED_USERS)
-async def anonymous_check(client, query):
-    try:
-        await query.answer(
-            "You are an anonymous admin\nRevert back to user to use me",
-            show_alert=True,
-        )
-    except Exception:
-        return
 
 
 @app.on_callback_query(filters.regex("YukkiPlaylists") & ~BANNED_USERS)
 @languageCB
 async def play_playlists_cb(client, query, _):
-    callback_data = query.data.strip()
-    callback_request = callback_data.split(None, 1)[1]
-    (
-        videoid,
-        user_id,
-        ptype,
-        mode,
-        cplay,
-        fplay,
-    ) = callback_request.split("|")
+    payload = _get_payload(query.data)
+    if not payload:
+        await query.answer("Callback tidak lengkap.", show_alert=False)
+        return
+    videoid, user_id, ptype, mode, cplay, fplay = _split_fields(payload, 6)
     if query.from_user.id != int(user_id):
         try:
             return await query.answer(_["playcb_1"], show_alert=True)
@@ -631,8 +655,7 @@ async def play_playlists_cb(client, query, _):
         )
     except Exception as e:
         ex_type = type(e).__name__
-        err = e if ex_type == "AssistantErr" else _[
-            "general_3"].format(ex_type)
+        err = e if ex_type == "AssistantErr" else _["general_3"].format(ex_type)
         return await mystic.edit_text(err)
     return await mystic.delete()
 
@@ -640,16 +663,11 @@ async def play_playlists_cb(client, query, _):
 @app.on_callback_query(filters.regex("slider") & ~BANNED_USERS)
 @languageCB
 async def slider_queries(client, query, _):
-    callback_data = query.data.strip()
-    callback_request = callback_data.split(None, 1)[1]
-    (
-        what,
-        rtype,
-        search_query,
-        user_id,
-        cplay,
-        fplay,
-    ) = callback_request.split("|")
+    payload = _get_payload(query.data)
+    if not payload:
+        await query.answer("Callback tidak lengkap.", show_alert=False)
+        return
+    what, rtype, search_query, user_id, cplay, fplay = _split_fields(payload, 6)
 
     if query.from_user.id != int(user_id):
         try:
@@ -657,14 +675,14 @@ async def slider_queries(client, query, _):
         except Exception:
             return
 
-    what = str(what)
-    rtype = int(rtype)
+    what = str(what or "F")
+    try:
+        rtype = int(rtype)
+    except Exception:
+        rtype = 0
 
     if what == "F":
-        if rtype == 9:
-            query_type = 0
-        else:
-            query_type = int(rtype + 1)
+        query_type = 0 if rtype == 9 else int(rtype + 1)
         try:
             await query.answer(_["playcb_2"])
         except Exception:
@@ -687,10 +705,7 @@ async def slider_queries(client, query, _):
         )
 
     if what == "B":
-        if rtype == 0:
-            query_type = 9
-        else:
-            query_type = int(rtype - 1)
+        query_type = 9 if rtype == 0 else int(rtype - 1)
         try:
             await query.answer(_["playcb_2"])
         except Exception:
