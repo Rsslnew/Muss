@@ -18,6 +18,7 @@ spotipy==2.25.1
 TgCrypto==1.2.5
 telegraph
 requests
+wget
 uvloop==0.21.0
 Flask==3.1.1
 gunicorn==23.0.0
