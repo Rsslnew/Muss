@@ -1,30 +1,31 @@
 repos:
-  - repo: https://github.com/PyCQA/autoflake
-    rev: v2.3.1
+  # Yamllint — lint semua .yml/.yaml
+  - repo: https://github.com/adrienverge/yamllint
+    rev: v1.35.1
     hooks:
-      - id: autoflake
-        args:
-          [
-            --in-place,
-            --ignore-init-module-imports,
-            --remove-duplicate-keys,
-            --remove-all-unused-imports,
-          ]
+      - id: yamllint
+        # pakai config lokal .yamllint (di langkah 4)
+        args: ["-c", ".yamllint"]
+        files: \.(yml|yaml)$
+        exclude: ^(venv|\.venv|env|\.env|downloads|cache|__pycache__|\.mypy_cache|\.pytest_cache|raw_files)/
 
-  - repo: https://github.com/psf/black-pre-commit-mirror
-    rev: 25.1.0
+  # Hook umum yang berguna
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v4.6.0
     hooks:
-      - id: black
-        args: [-t, py310]
+      - id: end-of-file-fixer
+      - id: trailing-whitespace
+      - id: check-merge-conflict
+      - id: detect-private-key
+      - id: check-yaml  # validasi parser YAML juga (selain yamllint)
+        files: \.(yml|yaml)$
+        exclude: ^(venv|\.venv|env|\.env|downloads|cache|__pycache__|raw_files)/
 
-  - repo: https://github.com/pycqa/isort
-    rev: 6.0.1
+  # (opsional tapi REKOMENDED) blok commit cookies.txt
+  - repo: local
     hooks:
-      - id: isort
-        args: ["--py", "310", "-m", "3", "--trailing-comma"]
-
-  - repo: https://github.com/asottile/pyupgrade
-    rev: v3.20.0
-    hooks:
-      - id: pyupgrade
-        args: [--py310-plus]
+      - id: block-cookies
+        name: Block committing cookies.txt
+        entry: bash -c 'echo "⛔ Jangan commit config/cookies/cookies.txt"; exit 1'
+        language: system
+        files: ^config/cookies/cookies\.txt$
