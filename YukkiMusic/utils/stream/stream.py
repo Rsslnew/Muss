@@ -141,83 +141,84 @@ async def stream(
             )
 
     elif streamtype == "youtube":
-    link = result["link"]
-    vidid = result["vidid"]
-    title = (result["title"]).title()
-    duration_min = result["duration_min"]
-    thumbnail = result["thumb"]
-    status = True if video else None
-
-    # 1) Utamakan unduh berdasar VIDEO ID (paling akurat)
-    try:
-        file_path, direct = await youtube.download(
-            vidid, mystic, video=status, videoid=True
-        )
-        flink = f"https://t.me/{app.username}?start=info_{vidid}"
-    except Exception:
-        # 2) Cadangan terakhir: unduh pakai URL penuh (bukan potongan judul)
+        # ambil data yang sudah diparsing sebelumnya
         try:
+            link = result["link"]
+            vidid = result["vidid"]
+            title = (result["title"]).title()
+            duration_min = result["duration_min"]
+            thumbnail = result["thumb"]
+        except KeyError:
+            raise AssistantErr(_["play_16"])
+
+        status = True if video else None
+
+        # 1) Prioritaskan unduh via VIDEO ID (paling akurat)
+        try:
+            file_path, direct = await youtube.download(
+                vidid, mystic, video=status, videoid=True
+            )
+            flink = f"https://t.me/{app.username}?start=info_{vidid}"
+        except Exception:
+            # 2) Cadangan: unduh via URL penuh (bukan pakai potongan judul)
             file_path, direct = await youtube.download(
                 link, mystic, video=status, videoid=False
             )
             flink = link
-        except Exception:
-            traceback.print_exc()
-            raise AssistantErr(_["play_16"])
 
-    # Jika diminta video tapi file yang didapat audio-only, turunkan ke audio
-    AUDIO_EXTS = (".mp3", ".m4a", ".aac", ".opus", ".ogg", ".oga", ".wav", ".flac")
-    if video and isinstance(file_path, str) and file_path.lower().endswith(AUDIO_EXTS):
-        status = None  # join_call akan pakai image+audio (gambar + suara)
+        # Jika diminta video tetapi file yang didapat audio-only → turunkan ke audio
+        AUDIO_EXTS = (".mp3", ".m4a", ".aac", ".opus", ".ogg", ".oga", ".wav", ".flac")
+        if video and isinstance(file_path, str) and file_path.lower().endswith(AUDIO_EXTS):
+            status = None  # join_call akan pakai image+audio (video statis)
 
-    if await is_active_chat(chat_id):
-        await put_queue(
-            chat_id,
-            original_chat_id,
-            file_path if direct else f"vid_{vidid}",
-            title,
-            duration_min,
-            user_name,
-            vidid,
-            user_id,
-            "video" if video else "audio",
-        )
-        position = len(db.get(chat_id)) - 1
-        qimg = await gen_qthumb(vidid, thumbnail)
-        run = await app.send_photo(
-            original_chat_id,
-            photo=qimg,
-            caption=_["queue_4"].format(position, title[:27], duration_min, user_name),
-            reply_markup=close_markup(_),
-        )
-    else:
-        if not forceplay:
-            db[chat_id] = []
-        await Yukki.join_call(
-            chat_id, original_chat_id, file_path, video=status, image=thumbnail
-        )
-        await put_queue(
-            chat_id,
-            original_chat_id,
-            file_path if direct else f"vid_{vidid}",
-            title,
-            duration_min,
-            user_name,
-            vidid,
-            user_id,
-            "video" if video else "audio",
-            forceplay=forceplay,
-        )
-        img = await gen_thumb(vidid, thumbnail)
-        button = stream_markup(_, vidid, chat_id)
-        run = await app.send_photo(
-            original_chat_id,
-            photo=img,
-            caption=_["stream_1"].format(title[:27], flink, duration_min, user_name),
-            reply_markup=InlineKeyboardMarkup(button),
-        )
-        db[chat_id][0]["mystic"] = run
-        db[chat_id][0]["markup"] = "stream"
+        if await is_active_chat(chat_id):
+            await put_queue(
+                chat_id,
+                original_chat_id,
+                file_path if direct else f"vid_{vidid}",
+                title,
+                duration_min,
+                user_name,
+                vidid,
+                user_id,
+                "video" if video else "audio",
+            )
+            position = len(db.get(chat_id)) - 1
+            qimg = await gen_qthumb(vidid, thumbnail)
+            await app.send_photo(
+                original_chat_id,
+                photo=qimg,
+                caption=_["queue_4"].format(position, title[:27], duration_min, user_name),
+                reply_markup=close_markup(_),
+            )
+        else:
+            if not forceplay:
+                db[chat_id] = []
+            await Yukki.join_call(
+                chat_id, original_chat_id, file_path, video=status, image=thumbnail
+            )
+            await put_queue(
+                chat_id,
+                original_chat_id,
+                file_path if direct else f"vid_{vidid}",
+                title,
+                duration_min,
+                user_name,
+                vidid,
+                user_id,
+                "video" if video else "audio",
+                forceplay=forceplay,
+            )
+            img = await gen_thumb(vidid, thumbnail)
+            button = stream_markup(_, vidid, chat_id)
+            run = await app.send_photo(
+                original_chat_id,
+                photo=img,
+                caption=_["stream_1"].format(title[:27], flink, duration_min, user_name),
+                reply_markup=InlineKeyboardMarkup(button),
+            )
+            db[chat_id][0]["mystic"] = run
+            db[chat_id][0]["markup"] = "stream"
 
     elif "saavn" in streamtype:
         if streamtype == "saavn_track":
