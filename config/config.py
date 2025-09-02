@@ -183,7 +183,7 @@ SET_CMDS = is_bool(getenv("SET_CMDS", "False"))
 
 # You'll need a Pyrogram String Session for these vars. See config/README.md for more information.
 # Get the environment variable with a default value of an empty
-STRING_SESSIONS = parse_list(getenv("STRING_SESSIONS", ""))
+STRING_SESSIONS = parse_list(getenv("STRING_SESSIONS", "BQFRRMcAb4jpgIhSIZnSf0aGeojhOtWtMxE5uL9bOKMLw6D5aN1f1Yv6h6bGTd0UrA1fl91yK9-Cb-Sk0dVBRzG3CkU4lzKnNW9RvsozgvYZu8B-Yr4ht95qu_u-98yfZ4LjYi_urcPsA0HwOQHIbZOb_aTlvrI2BvvbRd2pXXzmNAWsloKZyRo90JjhZTJfwJ3UZAlcxcenE3dAMRr2mKRE4Fqfy3RbcxV9FFqVKJY4DX5O8gahTr8ClIlFqDeayU_xV-3mGbwKHRmHEMdk1APDgwuPP_am8E4Gz3XBQWd1AstpLhuFksFik2J5LgmjQNwYG0TTCDkDdBbBP3eWZ9tg84h_AgAAAAGxhWVoAA"))
 
 #  __     ___    _ _  ___  _______   __  __ _    _  _____ _____ _____
 #  \ \   / / |  | | |/ / |/ /_   _| |  \/  | |  | |/ ____|_   _/ ____|
