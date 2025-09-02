@@ -1,4 +1,4 @@
-# YukkiMusic/core/call.py — full-fix
+# YukkiMusic/core/call.py — full-fix (ffprobe-safe + audio_params-safe)
 import asyncio
 import logging
 import traceback
@@ -25,7 +25,7 @@ from pytgcalls.types import (
     GroupCallConfig,
     MediaStream,
     StreamEnded,
-    AudioQuality,
+    AudioQuality,  # pastikan tersedia di versi pytgcalls kamu
 )
 
 import config
@@ -83,7 +83,7 @@ async def _ensure_silence_file() -> str:
                 "-y",
                 "-f",
                 "lavfi",
-                "-i",
+                " -i",
                 "anullsrc=r=48000:cl=mono",
                 "-t",
                 "2",
@@ -147,6 +147,28 @@ async def _ffprobe_json_ok(sample_path: str) -> bool:
         return False
 
 
+def _default_audio_quality():
+    """Ambil default AudioQuality yang tersedia di versi pytgcalls kamu."""
+    try:
+        return AudioQuality.STANDARD
+    except Exception:
+        pass
+    try:
+        return AudioQuality.MEDIUM
+    except Exception:
+        pass
+    try:
+        return AudioQuality.HIGH
+    except Exception:
+        pass
+    # fallback terakhir: ambil item pertama enum
+    try:
+        return list(AudioQuality)[0]
+    except Exception:
+        # sangat kecil kemungkinan sampai sini; sebagai guard, tetap kembalikan MEDIUM-like
+        return getattr(AudioQuality, "MEDIUM", None) or getattr(AudioQuality, "HIGH", None)
+
+
 class Call:
     def __init__(self):
         self.calls = []
@@ -156,6 +178,10 @@ class Call:
                 cache_duration=100,
             )
             self.calls.append(pycall)
+
+    def _ap(self, v):
+        """Pastikan tidak None untuk audio_parameters."""
+        return v if v is not None else _default_audio_quality()
 
     async def _safe_play(
         self,
@@ -175,7 +201,7 @@ class Call:
             logger.warning("ffprobe JSONDecodeError → fallback ke silence.")
             try:
                 fallback_path = await _ensure_silence_file()
-                ap = audio_params if audio_params is not None else AudioQuality.STANDARD
+                ap = self._ap(audio_params)
                 silent_stream = MediaStream(
                     fallback_path,
                     audio_parameters=ap,
@@ -188,7 +214,7 @@ class Call:
             logger.warning("ProcessLookupError saat terminate ffprobe → retry 1x dengan silence.")
             try:
                 fallback_path = await _ensure_silence_file()
-                ap = audio_params if audio_params is not None else AudioQuality.STANDARD
+                ap = self._ap(audio_params)
                 silent_stream = MediaStream(
                     fallback_path,
                     audio_parameters=ap,
@@ -247,7 +273,7 @@ class Call:
         image: bool | str = None,
     ):
         assistant = await group_assistant(self, chat_id)
-        audio_stream_quality = await get_audio_bitrate(chat_id)
+        audio_stream_quality = self._ap(await get_audio_bitrate(chat_id))
         video_stream_quality = await get_video_bitrate(chat_id)
         call_config = GroupCallConfig(auto_start=False)
         if video:
@@ -280,7 +306,7 @@ class Call:
 
     async def seek_stream(self, chat_id: int, file_path: str, to_seek: str, duration: str, mode: str):
         assistant = await group_assistant(self, chat_id)
-        audio_stream_quality = await get_audio_bitrate(chat_id)
+        audio_stream_quality = self._ap(await get_audio_bitrate(chat_id))
         video_stream_quality = await get_video_bitrate(chat_id)
         call_config = GroupCallConfig(auto_start=False)
         stream = (
@@ -408,7 +434,7 @@ class Call:
         image: bool | str = None,
     ):
         assistant = await group_assistant(self, chat_id)
-        audio_stream_quality = await get_audio_bitrate(chat_id)
+        audio_stream_quality = self._ap(await get_audio_bitrate(chat_id))
         video_stream_quality = await get_video_bitrate(chat_id)
         call_config = GroupCallConfig(auto_start=False)
 
@@ -504,7 +530,7 @@ class Call:
             user = check[0]["by"]
             original_chat_id = check[0]["chat_id"]
             streamtype = check[0]["streamtype"]
-            audio_stream_quality = await get_audio_bitrate(chat_id)
+            audio_stream_quality = self._ap(await get_audio_bitrate(chat_id))
             video_stream_quality = await get_video_bitrate(chat_id)
             videoid = check[0]["vidid"]
             check[0].get("user_id")
