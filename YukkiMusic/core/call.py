@@ -1,6 +1,8 @@
 import asyncio
 import logging
 import traceback
+import os
+import json
 
 from ntgcalls import TelegramServerError
 from pyrogram.enums import ChatMemberStatus
@@ -103,6 +105,76 @@ class Call:
         for client in userbot.clients:
             pycall = PyTgCalls(client, cache_duration=100)
             self.calls.append(pycall)
+
+    async def _ensure_silence_file(self) -> str:
+        """
+        Pastikan ada file 1 detik audio hening untuk fallback ffprobe.
+        """
+        path = os.path.join("cache", "silence.ogg")
+        os.makedirs("cache", exist_ok=True)
+        if not os.path.isfile(path) or os.path.getsize(path) == 0:
+            # bikin file hening via ffmpeg
+            proc = await asyncio.create_subprocess_exec(
+                "ffmpeg",
+                "-f", "lavfi",
+                "-i", "anullsrc=cl=mono:r=48000",
+                "-t", "1",
+                "-acodec", "libopus",
+                "-b:a", "64k",
+                "-y", path,
+                stdout=asyncio.subprocess.DEVNULL,
+                stderr=asyncio.subprocess.DEVNULL,
+            )
+            await proc.wait()
+        return path
+
+    async def _safe_play(
+        self,
+        assistant,
+        chat_id: int,
+        stream: MediaStream,
+        call_config: GroupCallConfig,
+        audio_params=None,
+    ):
+        """
+        Pembungkus assistant.play dengan fallback saat ffprobe gagal
+        (JSONDecodeError / ProcessLookupError). audio_params opsional.
+        """
+        try:
+            return await assistant.play(chat_id, stream, config=call_config)
+        except json.JSONDecodeError:
+            logger.warning("ffprobe JSONDecodeError → fallback ke audio hening.")
+        except ProcessLookupError:
+            logger.warning("ProcessLookupError saat terminate ffprobe → retry 1x dengan audio hening.")
+        else:
+            return  # sudah sukses
+
+        # — Fallback: mainkan 1 detik audio hening supaya sesi bisa lanjut tanpa crash —
+        fallback_path = await self._ensure_silence_file()
+        try:
+            ap = audio_params
+            if ap is None:
+                try:
+                    ap = await get_audio_bitrate(chat_id)
+                except Exception:
+                    ap = None
+            # Hanya set audio_parameters kalau ada (hindari TypeError saat None)
+            if ap is not None:
+                silent_stream = MediaStream(
+                    fallback_path,
+                    audio_parameters=ap,
+                    video_flags=MediaStream.Flags.IGNORE,
+                )
+            else:
+                silent_stream = MediaStream(
+                    fallback_path,
+                    video_flags=MediaStream.Flags.IGNORE,
+                )
+            return await assistant.play(chat_id, silent_stream, config=call_config)
+        except Exception:
+            # biar stacktrace keliatan di log kalau fallback pun gagal
+            traceback.print_exc()
+            raise
 
     async def pause_stream(self, chat_id: int):
         assistant = await group_assistant(self, chat_id)
