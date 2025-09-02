@@ -1,13 +1,3 @@
-#
-# Copyright (C) 2024-2025 by TheTeamVivek@Github, < https://github.com/TheTeamVivek >.
-#
-# This file is part of < https://github.com/TheTeamVivek/YukkiMusic > project,
-# and is released under the MIT License.
-# Please see < https://github.com/TheTeamVivek/YukkiMusic/blob/master/LICENSE >
-#
-# All rights reserved.
-#
-
 import os
 import traceback
 from random import randint
@@ -48,11 +38,19 @@ async def stream(
 ):
     if not result:
         return
+
+    # Validasi mode video jika diperlukan
     if video:
         if not await is_video_allowed(chat_id):
             raise AssistantErr(_["play_7"])
+
+    # Force stop jika diminta
     if forceplay:
         await Yukki.force_stop_stream(chat_id)
+
+    # ===========================
+    # PLAYLIST (YouTube/Spotify)
+    # ===========================
     if streamtype == "playlist":
         msg = f"{_['playlist_16']}\n\n"
         count = 0
@@ -73,6 +71,7 @@ async def stream(
                 continue
             if duration_sec > config.DURATION_LIMIT:
                 continue
+
             if await is_active_chat(chat_id):
                 await put_queue(
                     chat_id,
@@ -129,6 +128,7 @@ async def stream(
                 )
                 db[chat_id][0]["mystic"] = run
                 db[chat_id][0]["markup"] = "stream"
+
         if count == 0:
             return
         else:
@@ -140,6 +140,11 @@ async def stream(
                 car = msg
             img = await carbon.generate(car, randint(100, 10000000))
             upl = close_markup(_)
+            # 'position' di caption ini hanyalah info posisi terakhir jika ada
+            try:
+                position  # noqa: F401
+            except NameError:
+                position = "…"  # jika belum terdefinisi (mis. tidak aktif_chat)
             return await app.send_photo(
                 original_chat_id,
                 photo=img,
@@ -147,24 +152,31 @@ async def stream(
                 reply_markup=upl,
             )
 
+    # ===============
+    # YOUTUBE SINGLE
+    # ===============
     elif streamtype == "youtube":
         link = result["link"]
         vidid = result["vidid"]
         title = (result["title"]).title()
         duration_min = result["duration_min"]
         thumbnail = result["thumb"]
+
         status = True if video else None
+        direct = None
         flink = None
+
         try:
             if youtube.use_fallback:
+                # ✅ FIX: pakai URL/ID pasti, bukan title[:12]
+                url_or_id = link or vidid
                 file_path, _data, status = await fallback.download(
-                    title[:12], video=status
+                    url_or_id, video=status
                 )
-                direct = None
                 title = _data.get("title", title)
                 duration_min = _data.get("duration_min", duration_min)
                 thumbnail = _data.get("thumb", thumbnail)
-                flink = _data.get("url", link)
+                flink = _data.get("url", link) or f"https://t.me/{app.username}?start=info_{vidid}"
             else:
                 try:
                     file_path, direct = await youtube.download(
@@ -173,14 +185,16 @@ async def stream(
                     flink = f"https://t.me/{app.username}?start=info_{vidid}"
                 except Exception:
                     youtube.use_fallback = True
+                    # ✅ FIX: pakai URL/ID pasti, bukan title[:12]
+                    url_or_id = link or vidid
                     file_path, _data, status = await fallback.download(
-                        title[:12], video=status
+                        url_or_id, video=status
                     )
                     direct = None
                     title = _data.get("title", title)
                     duration_min = _data.get("duration_min", duration_min)
                     thumbnail = _data.get("thumb", thumbnail)
-                    flink = _data.get("url", link)
+                    flink = _data.get("url", link) or f"https://t.me/{app.username}?start=info_{vidid}"
         except Exception:
             traceback.print_exc()
             raise AssistantErr(_["play_16"])
@@ -241,6 +255,9 @@ async def stream(
             db[chat_id][0]["mystic"] = run
             db[chat_id][0]["markup"] = "stream"
 
+    # ==========
+    # SAAVN
+    # ==========
     elif "saavn" in streamtype:
         if streamtype == "saavn_track":
             if result["duration_sec"] == 0:
@@ -361,6 +378,7 @@ async def stream(
                     )
                     db[chat_id][0]["mystic"] = run
                     db[chat_id][0]["markup"] = "tg"
+
             if count == 0:
                 return
             else:
@@ -372,6 +390,10 @@ async def stream(
                     car = msg
                 img = await carbon.generate(car, randint(100, 10000000))
                 upl = close_markup(_)
+                try:
+                    position  # noqa: F401
+                except NameError:
+                    position = "…"
                 return await app.send_photo(
                     original_chat_id,
                     photo=img,
@@ -379,6 +401,9 @@ async def stream(
                     reply_markup=upl,
                 )
 
+    # ==========
+    # SOUNDCLOUD
+    # ==========
     elif streamtype == "soundcloud":
         file_path = result["filepath"]
         title = result["title"]
@@ -427,6 +452,10 @@ async def stream(
             )
             db[chat_id][0]["mystic"] = run
             db[chat_id][0]["markup"] = "tg"
+
+    # ==========
+    # TELEGRAM
+    # ==========
     elif streamtype == "telegram":
         file_path = result["path"]
         link = result["link"]
@@ -477,6 +506,10 @@ async def stream(
             )
             db[chat_id][0]["mystic"] = run
             db[chat_id][0]["markup"] = "tg"
+
+    # ==========
+    # LIVE (m3u8 YouTube live)
+    # ==========
     elif streamtype == "live":
         link = result["link"]
         vidid = result["vidid"]
@@ -541,6 +574,10 @@ async def stream(
             )
             db[chat_id][0]["mystic"] = run
             db[chat_id][0]["markup"] = "tg"
+
+    # ==========
+    # INDEX / M3U8 custom
+    # ==========
     elif streamtype == "index":
         link = result
         title = "Index or M3u8 Link"
