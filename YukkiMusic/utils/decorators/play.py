@@ -140,7 +140,8 @@ def PlayWrapper(command):
                     async for member in userbot.get_call_members(chat_id)
                     if member.chat
                 ]
-                # Checking if assistant id not in list so clear queues and remove active voice chat and process
+                # Checking if assistant id not in list so clear queues and
+                # remove active voice chat and process
 
                 if not call_participants_id or userbot.id not in call_participants_id:
                     await Yukki.stop_stream(chat_id)

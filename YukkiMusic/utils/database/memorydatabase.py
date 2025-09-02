@@ -180,7 +180,7 @@ async def set_private_note(chat_id, private_note):
 
 async def is_pnote_on(chat_id) -> bool:
     GetNoteData = await notesdb.find_one({"chat_id": chat_id})
-    if not GetNoteData == None:
+    if GetNoteData is not None:
         if "private_note" in GetNoteData:
             private_note = GetNoteData["private_note"]
             return private_note

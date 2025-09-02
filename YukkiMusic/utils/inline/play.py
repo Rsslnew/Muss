@@ -168,9 +168,8 @@ def track_markup(_, videoid, user_id, channel, fplay):
         ],
         [
             InlineKeyboardButton(
-                text=_["CLOSE_BUTTON"], callback_data=f"forceclose {videoid}|{user_id}"
-            )
-        ],
+                text=_["CLOSE_BUTTON"],
+                callback_data=f"forceclose {videoid}|{user_id}")],
     ]
     return buttons
 
@@ -189,8 +188,8 @@ def playlist_markup(_, videoid, user_id, ptype, channel, fplay):
         ],
         [
             InlineKeyboardButton(
-                text=_["CLOSE_BUTTON"], callback_data=f"forceclose {videoid}|{user_id}"
-            ),
+                text=_["CLOSE_BUTTON"],
+                callback_data=f"forceclose {videoid}|{user_id}"),
         ],
     ]
     return buttons
@@ -260,8 +259,12 @@ def panel_markup_1(_, videoid, chat_id):
             ),
         ],
         [
-            InlineKeyboardButton(text="⏯ Skip", callback_data=f"ADMIN Skip|{chat_id}"),
-            InlineKeyboardButton(text="⏹ Stop", callback_data=f"ADMIN Stop|{chat_id}"),
+            InlineKeyboardButton(
+                text="⏯ Skip",
+                callback_data=f"ADMIN Skip|{chat_id}"),
+            InlineKeyboardButton(
+                text="⏹ Stop",
+                callback_data=f"ADMIN Stop|{chat_id}"),
         ],
         # [
         #    InlineKeyboardButton(

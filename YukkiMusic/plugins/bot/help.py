@@ -53,7 +53,7 @@ async def paginate_modules(page_n, chat_id: int, close: bool = False):
 
     all_buttons = helper_buttons + module_buttons
     pairs = [
-        all_buttons[i : i + NUM_COLUMNS]
+        all_buttons[i: i + NUM_COLUMNS]
         for i in range(0, len(all_buttons), NUM_COLUMNS)
     ]
     max_num_pages = ceil(len(pairs) / COLUMN_SIZE) if len(pairs) > 0 else 1
@@ -78,9 +78,8 @@ async def paginate_modules(page_n, chat_id: int, close: bool = False):
     ]
 
     if len(pairs) > COLUMN_SIZE:
-        pairs = pairs[modulo_page * COLUMN_SIZE : COLUMN_SIZE * (modulo_page + 1)] + [
-            navigation_buttons
-        ]
+        pairs = pairs[modulo_page * COLUMN_SIZE: COLUMN_SIZE *
+                      (modulo_page + 1)] + [navigation_buttons]
     else:
         pairs.append(
             [
@@ -96,7 +95,9 @@ async def paginate_modules(page_n, chat_id: int, close: bool = False):
 
 @app.on_message(command("HELP_COMMAND") & filters.private & ~BANNED_USERS)
 @app.on_callback_query(filters.regex("settings_back_helper") & ~BANNED_USERS)
-async def helper_private(client: app, update: types.Message | types.CallbackQuery):
+async def helper_private(
+        client: app,
+        update: types.Message | types.CallbackQuery):
     is_callback = isinstance(update, types.CallbackQuery)
     if is_callback:
         try:
@@ -159,10 +160,11 @@ async def help_button(client, query):
                         text="↪️ Back",
                         callback_data=f"help_prev({prev_page_num}:{int(close)})",
                     ),
-                    InlineKeyboardButton(text="🔄 Close", callback_data="close"),
+                    InlineKeyboardButton(
+                        text="🔄 Close",
+                        callback_data="close"),
                 ],
-            ]
-        )
+            ])
         await query.message.edit(
             text=text,
             reply_markup=key,
@@ -199,12 +201,12 @@ async def help_button(client, query):
             [
                 [
                     InlineKeyboardButton(
-                        text="↪️ Back", callback_data=f"help_prev({page_n}:{int(close)})"
-                    ),
-                    InlineKeyboardButton(text="🔄 Close", callback_data="close"),
-                ]
-            ]
-        )
+                        text="↪️ Back",
+                        callback_data=f"help_prev({page_n}:{int(close)})"),
+                    InlineKeyboardButton(
+                        text="🔄 Close",
+                        callback_data="close"),
+                ]])
         try:
             await query.message.edit(
                 text=_[helper_key],

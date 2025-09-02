@@ -32,7 +32,7 @@ class Telegram:
 
     async def send_split_text(self, message, string):
         n = self.chars_limit
-        out = [(string[i : i + n]) for i in range(0, len(string), n)]
+        out = [(string[i: i + n]) for i in range(0, len(string), n)]
         j = 0
         for x in out:
             if j <= 2:
@@ -85,9 +85,8 @@ class Telegram:
             file_name = os.path.join(os.path.realpath("downloads"), file_name)
         if video:
             try:
-                file_name = (
-                    video.file_unique_id + "." + (video.file_name.split(".")[-1])
-                )
+                file_name = (video.file_unique_id + "." +
+                             (video.file_name.split(".")[-1]))
             except Exception:
                 file_name = video.file_unique_id + "." + "mp4"
             file_name = os.path.join(os.path.realpath("downloads"), file_name)
@@ -116,7 +115,8 @@ class Telegram:
                             ]
                         ):
                             return True
-                        if url.endswith((".m3u8", ".index", ".mp4", ".mpeg", ".mpd")):
+                        if url.endswith(
+                                (".m3u8", ".index", ".mp4", ".mpeg", ".mpd")):
                             return True
         except aiohttp.ClientError:
             pass
@@ -161,7 +161,7 @@ class Telegram:
 **{app.mention} Telagram Media Downloader**
 
 **Total file size:** {total_size}
-**Completed:** {completed_size} 
+**Completed:** {completed_size}
 **Percentage:** {percentage[:5]}%
 
 **Speed:** {speed}/s
@@ -202,7 +202,8 @@ class Telegram:
             await mystic.edit_text(_["tg_1"].format(eta))
             return False
 
-        task = asyncio.create_task(down_load(), name=f"download_{message.chat.id}")
+        task = asyncio.create_task(
+            down_load(), name=f"download_{message.chat.id}")
         lyrical[mystic.id] = task
         await task
         downloaded = downloader.get(message.id)

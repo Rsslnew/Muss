@@ -223,7 +223,8 @@ async def play_commnd(
                     return await mystic.edit_text(_["play_3"])
                 streamtype = "youtube"
                 img = details["thumb"]
-                cap = _["play_11"].format(details["title"], details["duration_min"])
+                cap = _["play_11"].format(
+                    details["title"], details["duration_min"])
             elif "playlist" in url:
                 try:
                     details, plist_id = await spotifyapi.playlist(url)
@@ -261,7 +262,8 @@ async def play_commnd(
                     return await mystic.edit_text(_["play_3"])
                 streamtype = "youtube"
                 img = details["thumb"]
-                cap = _["play_11"].format(details["title"], details["duration_min"])
+                cap = _["play_11"].format(
+                    details["title"], details["duration_min"])
             elif "playlist" in url:
                 spotify = True
                 try:
@@ -281,7 +283,8 @@ async def play_commnd(
                 return await mystic.edit_text(_["play_3"])
             streamtype = "youtube"
             img = details["thumb"]
-            cap = _["play_11"].format(details["title"], details["duration_min"])
+            cap = _["play_11"].format(
+                details["title"], details["duration_min"])
         elif await saavn.valid(url):
             if "shows" in url:
                 return await mystic.edit_text(_["saavn_1"])

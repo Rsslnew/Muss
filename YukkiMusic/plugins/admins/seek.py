@@ -19,9 +19,8 @@ from YukkiMusic.platforms import youtube
 from YukkiMusic.utils import AdminRightsCheck, seconds_to_min
 
 
-@app.on_message(
-    command(["SEEK_COMMAND", "SEEK_BACK_COMMAND"]) & filters.group & ~BANNED_USERS
-)
+@app.on_message(command(["SEEK_COMMAND", "SEEK_BACK_COMMAND"])
+                & filters.group & ~BANNED_USERS)
 @AdminRightsCheck
 async def seek_comm(cli, message: Message, _, chat_id):
     if len(message.command) == 1:

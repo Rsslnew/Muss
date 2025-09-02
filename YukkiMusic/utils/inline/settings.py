@@ -43,14 +43,14 @@ def audio_quality_markup(
         [
             InlineKeyboardButton(
                 text=(
-                    _["ST_B_8"].format("✅") if LOW == True else _["ST_B_8"].format("")
+                    _["ST_B_8"].format("✅") if LOW else _["ST_B_8"].format("")
                 ),
                 callback_data="LOW",
             ),
             InlineKeyboardButton(
                 text=(
                     _["ST_B_9"].format("✅")
-                    if MEDIUM == True
+                    if MEDIUM
                     else _["ST_B_9"].format("")
                 ),
                 callback_data="MEDIUM",
@@ -60,7 +60,7 @@ def audio_quality_markup(
             InlineKeyboardButton(
                 text=(
                     _["ST_B_10"].format("✅")
-                    if HIGH == True
+                    if HIGH
                     else _["ST_B_10"].format("")
                 ),
                 callback_data="HIGH",
@@ -68,7 +68,7 @@ def audio_quality_markup(
             InlineKeyboardButton(
                 text=(
                     _["ST_B_11"].format("✅")
-                    if STUDIO == True
+                    if STUDIO
                     else _["ST_B_11"].format("")
                 ),
                 callback_data="STUDIO",
@@ -99,7 +99,7 @@ def video_quality_markup(
             InlineKeyboardButton(
                 text=(
                     _["ST_B_12"].format("✅")
-                    if SD_360p == True
+                    if SD_360p
                     else _["ST_B_12"].format("")
                 ),
                 callback_data="SD_360p",
@@ -107,7 +107,7 @@ def video_quality_markup(
             InlineKeyboardButton(
                 text=(
                     _["ST_B_13"].format("✅")
-                    if SD_480p == True
+                    if SD_480p
                     else _["ST_B_13"].format("")
                 ),
                 callback_data="SD_480p",
@@ -117,7 +117,7 @@ def video_quality_markup(
             InlineKeyboardButton(
                 text=(
                     _["ST_B_14"].format("✅")
-                    if HD_720p == True
+                    if HD_720p
                     else _["ST_B_14"].format("")
                 ),
                 callback_data="HD_720p",
@@ -125,7 +125,7 @@ def video_quality_markup(
             InlineKeyboardButton(
                 text=(
                     _["ST_B_15"].format("✅")
-                    if FHD_1080p == True
+                    if FHD_1080p
                     else _["ST_B_15"].format("")
                 ),
                 callback_data="FHD_1080p",
@@ -135,7 +135,7 @@ def video_quality_markup(
             InlineKeyboardButton(
                 text=(
                     _["ST_B_16"].format("✅")
-                    if QHD_2K == True
+                    if QHD_2K
                     else _["ST_B_16"].format("")
                 ),
                 callback_data="QHD_2K",
@@ -143,7 +143,7 @@ def video_quality_markup(
             InlineKeyboardButton(
                 text=(
                     _["ST_B_17"].format("✅")
-                    if UHD_4K == True
+                    if UHD_4K
                     else _["ST_B_17"].format("")
                 ),
                 callback_data="UHD_4K",
@@ -169,14 +169,14 @@ def cleanmode_settings_markup(
         [
             InlineKeyboardButton(text=_["ST_B_7"], callback_data="CMANSWER"),
             InlineKeyboardButton(
-                text=_["ST_B_18"] if status == True else _["ST_B_19"],
+                text=_["ST_B_18"] if status else _["ST_B_19"],
                 callback_data="CLEANMODE",
             ),
         ],
         [
             InlineKeyboardButton(text=_["ST_B_30"], callback_data="COMMANDANSWER"),
             InlineKeyboardButton(
-                text=_["ST_B_18"] if dels == True else _["ST_B_19"],
+                text=_["ST_B_18"] if dels else _["ST_B_19"],
                 callback_data="COMMANDELMODE",
             ),
         ],
@@ -196,7 +196,7 @@ def auth_users_markup(_, status: bool | str = None):
         [
             InlineKeyboardButton(text=_["ST_B_3"], callback_data="AUTHANSWER"),
             InlineKeyboardButton(
-                text=_["ST_B_20"] if status == True else _["ST_B_21"],
+                text=_["ST_B_20"] if status else _["ST_B_21"],
                 callback_data="AUTH",
             ),
         ],
@@ -224,21 +224,21 @@ def playmode_users_markup(
         [
             InlineKeyboardButton(text=_["ST_B_23"], callback_data="SEARCHANSWER"),
             InlineKeyboardButton(
-                text=_["ST_B_24"] if Direct == True else _["ST_B_25"],
+                text=_["ST_B_24"] if Direct else _["ST_B_25"],
                 callback_data="MODECHANGE",
             ),
         ],
         [
             InlineKeyboardButton(text=_["ST_B_26"], callback_data="AUTHANSWER"),
             InlineKeyboardButton(
-                text=_["ST_B_20"] if Group == True else _["ST_B_21"],
+                text=_["ST_B_20"] if Group else _["ST_B_21"],
                 callback_data="CHANNELMODECHANGE",
             ),
         ],
         [
             InlineKeyboardButton(text=_["ST_B_29"], callback_data="PLAYTYPEANSWER"),
             InlineKeyboardButton(
-                text=_["ST_B_20"] if Playtype == True else _["ST_B_21"],
+                text=_["ST_B_20"] if Playtype else _["ST_B_21"],
                 callback_data="PLAYTYPECHANGE",
             ),
         ],

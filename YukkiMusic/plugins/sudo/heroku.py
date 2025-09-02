@@ -252,7 +252,7 @@ async def update_(client, message, _):
     def ordinal(format):
         return "%d%s" % (
             format,
-            "tsnrhtdd"[(format // 10 % 10 != 1) * (format % 10 < 4) * format % 10 :: 4],
+            "tsnrhtdd"[(format // 10 % 10 != 1) * (format % 10 < 4) * format % 10:: 4],
         )
 
     updates = "".join(
@@ -344,7 +344,7 @@ async def reboot(client, message: Message, _):
 
 @app.on_message(command("RESTART_COMMAND") & ~BANNED_USERS)
 async def restart_(client, message):
-    if message.from_user and not message.from_user.id in SUDOERS:
+    if message.from_user and message.from_user.id not in SUDOERS:
         if message.chat.type not in [ChatType.GROUP, ChatType.SUPERGROUP]:
             return
         return await reboot(client, message)

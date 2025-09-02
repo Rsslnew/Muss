@@ -13,11 +13,7 @@ from pyrogram.types import InlineKeyboardButton, InlineKeyboardMarkup, Message
 
 from config import LOG, LOG_GROUP_ID
 from YukkiMusic import app
-from YukkiMusic.utils.database import (
-    delete_served_chat,
-    get_assistant,
-    is_on_off,
-)
+from YukkiMusic.utils.database import delete_served_chat, get_assistant, is_on_off
 
 
 @app.on_message(filters.new_chat_members)
@@ -31,8 +27,7 @@ async def on_bot_added(_, message):
             if members.id == app.id:
                 count = await app.get_chat_members_count(chat.id)
                 username = (
-                    message.chat.username if message.chat.username else "ᴘʀɪᴠᴀᴛᴇ ᴄʜᴀᴛ"
-                )
+                    message.chat.username if message.chat.username else "ᴘʀɪᴠᴀᴛᴇ ᴄʜᴀᴛ")
                 msg = (
                     f"**Music bot added in new Group #New_Group**\n\n"
                     f"**Chat Name:** {message.chat.title}\n"
@@ -71,12 +66,10 @@ async def on_bot_kicked(_, message: Message):
         left_chat_member = message.left_chat_member
         if left_chat_member and left_chat_member.id == app.id:
             remove_by = (
-                message.from_user.mention if message.from_user else "𝐔ɴᴋɴᴏᴡɴ 𝐔sᴇʀ"
-            )
+                message.from_user.mention if message.from_user else "𝐔ɴᴋɴᴏᴡɴ 𝐔sᴇʀ")
             title = message.chat.title
             username = (
-                f"@{message.chat.username}" if message.chat.username else "ᴘʀɪᴠᴀᴛᴇ ᴄʜᴀᴛ"
-            )
+                f"@{message.chat.username}" if message.chat.username else "ᴘʀɪᴠᴀᴛᴇ ᴄʜᴀᴛ")
             chat_id = message.chat.id
             left = (
                 f"Bot was Removed in {title} #Left_group\n"

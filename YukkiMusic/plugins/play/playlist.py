@@ -26,10 +26,7 @@ from YukkiMusic.utils.database import (
 )
 from YukkiMusic.utils.decorators import language, languageCB
 from YukkiMusic.utils.decorators.play import botplaylist_markup
-from YukkiMusic.utils.inline.playlist import (
-    get_playlist_markup,
-    warning_markup,
-)
+from YukkiMusic.utils.inline.playlist import get_playlist_markup, warning_markup
 from YukkiMusic.utils.pastebin import Yukkibin
 from YukkiMusic.utils.stream.stream import stream
 
@@ -87,7 +84,8 @@ async def get_keyboard(_, user_id):
     return keyboard, count
 
 
-@app.on_message(command("DELETE_PLAYLIST_COMMAND") & filters.group & ~BANNED_USERS)
+@app.on_message(command("DELETE_PLAYLIST_COMMAND")
+                & filters.group & ~BANNED_USERS)
 @language
 async def del_group_message(client, message: Message, _):
     upl = InlineKeyboardMarkup(
@@ -103,7 +101,8 @@ async def del_group_message(client, message: Message, _):
     await message.reply_text(_["playlist_6"], reply_markup=upl)
 
 
-@app.on_message(command("DELETE_PLAYLIST_COMMAND") & filters.private & ~BANNED_USERS)
+@app.on_message(command("DELETE_PLAYLIST_COMMAND")
+                & filters.private & ~BANNED_USERS)
 @language
 async def del_plist_msg(client, message: Message, _):
     _playlist = await get_playlist_names(message.from_user.id)
@@ -156,12 +155,14 @@ async def play_playlist(client, query, _):
         )
     except Exception as e:
         ex_type = type(e).__name__
-        err = e if ex_type == "AssistantErr" else _["general_3"].format(ex_type)
+        err = e if ex_type == "AssistantErr" else _[
+            "general_3"].format(ex_type)
         return await mystic.edit_text(err)
     return await mystic.delete()
 
 
-@app.on_message(command("PLAY_PLAYLIST_COMMAND") & ~BANNED_USERS & filters.group)
+@app.on_message(command("PLAY_PLAYLIST_COMMAND")
+                & ~BANNED_USERS & filters.group)
 @languageCB
 async def play_playlist_command(client, message, _):
     mode = message.command[0][0]
@@ -205,7 +206,8 @@ async def play_playlist_command(client, message, _):
         )
     except Exception as e:
         ex_type = type(e).__name__
-        err = e if ex_type == "AssistantErr" else _["general_3"].format(ex_type)
+        err = e if ex_type == "AssistantErr" else _[
+            "general_3"].format(ex_type)
         return await mystic.edit_text(err)
 
     return await mystic.delete()

@@ -41,12 +41,10 @@ async def aexec(code, client, message):
     return await __aexec_func(client, message)
 
 
-@app.on_edited_message(
-    filters.command(["ev", "eval"]) & SUDOERS & ~filters.forwarded & ~filters.via_bot
-)
-@app.on_message(
-    filters.command(["ev", "eval"]) & SUDOERS & ~filters.forwarded & ~filters.via_bot
-)
+@app.on_edited_message(filters.command(["ev", "eval"])
+                       & SUDOERS & ~filters.forwarded & ~filters.via_bot)
+@app.on_message(filters.command(["ev", "eval"]) &
+                SUDOERS & ~filters.forwarded & ~filters.via_bot)
 async def executor(client: app, message: Message):
     if len(message.command) < 2:
         return await message.reply(text="<b>Give me something to exceute</b>")
@@ -147,7 +145,8 @@ async def forceclose_command(_, query):
 @app.on_edited_message(
     filters.command("sh") & SUDOERS & ~filters.forwarded & ~filters.via_bot
 )
-@app.on_message(filters.command("sh") & SUDOERS & ~filters.forwarded & ~filters.via_bot)
+@app.on_message(filters.command("sh") & SUDOERS & ~
+                filters.forwarded & ~filters.via_bot)
 async def shellrunner(_, message: Message):
     if len(message.command) < 2:
         return await message.reply("<b>Give some commands like:</b>\n/sh git pull")

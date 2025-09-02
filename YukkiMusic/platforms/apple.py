@@ -71,9 +71,8 @@ class Apple:
         results = []
         for item in applelinks:
             try:
-                xx = (((item["content"]).split("album/")[1]).split("/")[0]).replace(
-                    "-", " "
-                )
+                xx = (((item["content"]).split("album/")[1]
+                       ).split("/")[0]).replace("-", " ")
             except Exception:
                 xx = ((item["content"]).split("album/")[1]).split("/")[0]
             results.append(xx)

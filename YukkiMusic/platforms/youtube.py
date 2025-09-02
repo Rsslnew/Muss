@@ -89,7 +89,7 @@ class YouTube:
                         return entity.url
         if offset in (None,):
             return None
-        return text[offset : offset + length]
+        return text[offset: offset + length]
 
     @alru_cache(maxsize=None)
     async def details(self, link: str, videoid: bool | str = None):
@@ -177,8 +177,7 @@ class YouTube:
         cmd = (
             f"yt-dlp -i --compat-options no-youtube-unavailable-videos "
             f'--get-id --flat-playlist --playlist-end {limit} --skip-download "{link}" '
-            f"2>/dev/null"
-        )
+            f"2>/dev/null")
 
         playlist = await shell_cmd(cmd)
 
@@ -364,7 +363,9 @@ class YouTube:
         def song_video_dl():
             ydl_optssx = {
                 "format": f"{format_id}+140",
-                "outtmpl": os.path.join("downloads", f"%(id)s_{format_id}.%(ext)s"),
+                "outtmpl": os.path.join(
+                    "downloads",
+                    f"%(id)s_{format_id}.%(ext)s"),
                 "geo_bypass": True,
                 "noplaylist": True,
                 "nocheckcertificate": True,
@@ -383,24 +384,21 @@ class YouTube:
 
         @asyncify
         def song_audio_dl():
-            ydl_optssx = {
-                "format": format_id,
-                "outtmpl": os.path.join("downloads", f"%(id)s_{format_id}.%(ext)s"),
-                "geo_bypass": True,
-                "noplaylist": True,
-                "nocheckcertificate": True,
-                "quiet": True,
-                "no_warnings": True,
-                "prefer_ffmpeg": True,
-                "postprocessors": [
-                    {
-                        "key": "FFmpegExtractAudio",
-                        "preferredcodec": "mp3",
-                        "preferredquality": "192",
-                    }
-                ],
-                "cookiefile": f"{cookies()}",
-            }
+            ydl_optssx = {"format": format_id,
+                          "outtmpl": os.path.join("downloads",
+                                                  f"%(id)s_{format_id}.%(ext)s"),
+                          "geo_bypass": True,
+                          "noplaylist": True,
+                          "nocheckcertificate": True,
+                          "quiet": True,
+                          "no_warnings": True,
+                          "prefer_ffmpeg": True,
+                          "postprocessors": [{"key": "FFmpegExtractAudio",
+                                              "preferredcodec": "mp3",
+                                              "preferredquality": "192",
+                                              }],
+                          "cookiefile": f"{cookies()}",
+                          }
 
             with YoutubeDL(ydl_optssx) as x:
                 info = x.extract_info(link)

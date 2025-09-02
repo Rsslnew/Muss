@@ -59,8 +59,7 @@ class Userbot:
                 except Exception:
                     LOGGER(__name__).error(
                         f"Assistant Account {index} failed to send message in log group. "
-                        f"Ensure the assistant is added to the log group."
-                    )
+                        f"Ensure the assistant is added to the log group.")
                     sys.exit(1)
 
             get_me = await client.get_me()
@@ -83,8 +82,9 @@ class Userbot:
     async def start(self):
         """Start all clients."""
         tasks = [
-            self._start(client, i) for i, client in enumerate(self.clients, start=1)
-        ]
+            self._start(
+                client, i) for i, client in enumerate(
+                self.clients, start=1)]
         await asyncio.gather(*tasks)
 
     async def stop(self):

@@ -22,17 +22,15 @@ def start_pannel(_):
 
     # Baris tombol Support (opsional, kalau diset di config)
     if SUPPORT_CHANNEL and SUPPORT_GROUP:
-        buttons.append(
-            [
-                InlineKeyboardButton(text=_["S_B_4"], url=f"{SUPPORT_CHANNEL}"),
-                InlineKeyboardButton(text=_["S_B_3"], url=f"{SUPPORT_GROUP}"),
-            ]
-        )
+        buttons.append([InlineKeyboardButton(text=_["S_B_4"],
+                                             url=f"{SUPPORT_CHANNEL}"),
+                        InlineKeyboardButton(text=_["S_B_3"],
+                                             url=f"{SUPPORT_GROUP}"),
+                        ])
     else:
         if SUPPORT_CHANNEL:
-            buttons.append(
-                [InlineKeyboardButton(text=_["S_B_4"], url=f"{SUPPORT_CHANNEL}")]
-            )
+            buttons.append([InlineKeyboardButton(
+                text=_["S_B_4"], url=f"{SUPPORT_CHANNEL}")])
         if SUPPORT_GROUP:
             buttons.append(
                 [InlineKeyboardButton(text=_["S_B_3"], url=f"{SUPPORT_GROUP}")]
@@ -43,23 +41,20 @@ def start_pannel(_):
 
 def private_panel(_, BOT_USERNAME, OWNER: int | None = None):
     """Keyboard untuk /start di PM (tanpa tombol Repo)."""
-    buttons = [
-        [InlineKeyboardButton(text=_["S_B_8"], callback_data="settings_back_helper")],
-    ]
+    buttons = [[InlineKeyboardButton(
+        text=_["S_B_8"], callback_data="settings_back_helper")], ]
 
     # Baris tombol Support (opsional)
     if SUPPORT_CHANNEL and SUPPORT_GROUP:
-        buttons.append(
-            [
-                InlineKeyboardButton(text=_["S_B_4"], url=f"{SUPPORT_CHANNEL}"),
-                InlineKeyboardButton(text=_["S_B_3"], url=f"{SUPPORT_GROUP}"),
-            ]
-        )
+        buttons.append([InlineKeyboardButton(text=_["S_B_4"],
+                                             url=f"{SUPPORT_CHANNEL}"),
+                        InlineKeyboardButton(text=_["S_B_3"],
+                                             url=f"{SUPPORT_GROUP}"),
+                        ])
     else:
         if SUPPORT_CHANNEL:
-            buttons.append(
-                [InlineKeyboardButton(text=_["S_B_4"], url=f"{SUPPORT_CHANNEL}")]
-            )
+            buttons.append([InlineKeyboardButton(
+                text=_["S_B_4"], url=f"{SUPPORT_CHANNEL}")])
         if SUPPORT_GROUP:
             buttons.append(
                 [InlineKeyboardButton(text=_["S_B_3"], url=f"{SUPPORT_GROUP}")]
@@ -77,11 +72,10 @@ def private_panel(_, BOT_USERNAME, OWNER: int | None = None):
 
     # Tombol Pembuat (jika OWNER tersedia)
     if OWNER:
-        buttons.append(
-            [InlineKeyboardButton(text=_["S_B_7"], user_id=OWNER)]
-        )
+        buttons.append([InlineKeyboardButton(text=_["S_B_7"], user_id=OWNER)])
 
     # Tombol Bahasa
-    buttons.append([InlineKeyboardButton(text=_["ST_B_6"], callback_data="LG")])
+    buttons.append([InlineKeyboardButton(
+        text=_["ST_B_6"], callback_data="LG")])
 
     return buttons

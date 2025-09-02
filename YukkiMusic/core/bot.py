@@ -96,8 +96,7 @@ class YukkiBot(Client):
                         f"<b>Chat Username:</b> {chat_username}\n"
                         f"<b>User ID:</b> {user_id}\n"
                         f"<b>Command/Text:</b>\n<pre language='python'><code>{command}</code></pre>\n\n"
-                        f"<b>Traceback:</b>\n<pre language='python'><code>{error_trace}</code></pre>"
-                    )
+                        f"<b>Traceback:</b>\n<pre language='python'><code>{error_trace}</code></pre>")
                     await self.send_message(config.LOG_GROUP_ID, error_message)
                     try:
                         await self.send_message(config.OWNER_ID[0], error_message)
@@ -138,12 +137,14 @@ class YukkiBot(Client):
             try:
                 await self._set_default_commands()
             except Exception:
-                LOGGER(__name__).warning("Failed to set commands:", exc_info=True)
+                LOGGER(__name__).warning(
+                    "Failed to set commands:", exc_info=True)
 
         try:
             a = await self.get_chat_member(config.LOG_GROUP_ID, "me")
             if a.status != ChatMemberStatus.ADMINISTRATOR:
-                LOGGER(__name__).error("Please promote bot as admin in logger group")
+                LOGGER(__name__).error(
+                    "Please promote bot as admin in logger group")
                 exit()
         except Exception:
             pass
@@ -230,7 +231,9 @@ class YukkiBot(Client):
         if module_name.startswith("__") or ext != ".py":
             return None
 
-        relative_path = os.path.relpath(file_path, base_dir).replace(os.sep, ".")
+        relative_path = os.path.relpath(
+            file_path, base_dir).replace(
+            os.sep, ".")
         module_path = f"{os.path.basename(base_dir)}.{relative_path[:-3]}"
 
         spec = importlib.util.spec_from_file_location(module_path, file_path)
@@ -260,7 +263,8 @@ class YukkiBot(Client):
 
         if os.path.exists(utils_path) and os.path.isfile(utils_path):
             try:
-                spec = importlib.util.spec_from_file_location("utils", utils_path)
+                spec = importlib.util.spec_from_file_location(
+                    "utils", utils_path)
                 utils = importlib.util.module_from_spec(spec)
                 spec.loader.exec_module(utils)
             except Exception as e:

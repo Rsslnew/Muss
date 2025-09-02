@@ -533,7 +533,8 @@ async def play_music(client, query, _):
         )
     except Exception as e:
         ex_type = type(e).__name__
-        err = e if ex_type == "AssistantErr" else _["general_3"].format(ex_type)
+        err = e if ex_type == "AssistantErr" else _[
+            "general_3"].format(ex_type)
         return await mystic.edit_text(err)
     return await mystic.delete()
 
@@ -630,7 +631,8 @@ async def play_playlists_cb(client, query, _):
         )
     except Exception as e:
         ex_type = type(e).__name__
-        err = e if ex_type == "AssistantErr" else _["general_3"].format(ex_type)
+        err = e if ex_type == "AssistantErr" else _[
+            "general_3"].format(ex_type)
         return await mystic.edit_text(err)
     return await mystic.delete()
 
@@ -667,8 +669,12 @@ async def slider_queries(client, query, _):
             await query.answer(_["playcb_2"])
         except Exception:
             pass
-        title, duration_min, thumbnail, vidid = await youtube.slider(search_query, query_type)
-        buttons = slider_markup(_, vidid, user_id, search_query, query_type, cplay, fplay)
+        title, duration_min, thumbnail, vidid = await youtube.slider(
+            search_query, query_type
+        )
+        buttons = slider_markup(
+            _, vidid, user_id, search_query, query_type, cplay, fplay
+        )
         med = InputMediaPhoto(
             media=thumbnail,
             caption=_["play_11"].format(
@@ -689,8 +695,12 @@ async def slider_queries(client, query, _):
             await query.answer(_["playcb_2"])
         except Exception:
             pass
-        title, duration_min, thumbnail, vidid = await youtube.slider(search_query, query_type)
-        buttons = slider_markup(_, vidid, user_id, search_query, query_type, cplay, fplay)
+        title, duration_min, thumbnail, vidid = await youtube.slider(
+            search_query, query_type
+        )
+        buttons = slider_markup(
+            _, vidid, user_id, search_query, query_type, cplay, fplay
+        )
         med = InputMediaPhoto(
             media=thumbnail,
             caption=_["play_11"].format(

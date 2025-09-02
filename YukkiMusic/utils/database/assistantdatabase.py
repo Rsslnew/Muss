@@ -44,7 +44,8 @@ async def set_assistant(chat_id):
     dbassistant = await db.find_one({"chat_id": chat_id})
     current_assistant = dbassistant["assistant"] if dbassistant else None
 
-    available_assistants = [assi for assi in assistants if assi != current_assistant]
+    available_assistants = [
+        assi for assi in assistants if assi != current_assistant]
 
     if len(available_assistants) <= 1:
         ran_assistant = random.choice(assistants)
@@ -127,4 +128,5 @@ async def group_assistant(self, chat_id: int) -> PyTgCalls:
     if 0 <= assistant_index < len(self.calls):
         return self.calls[assistant_index]
     else:
-        raise ValueError(f"Assistant index {assistant_index + 1} is out of range.")
+        raise ValueError(
+            f"Assistant index {assistant_index + 1} is out of range.")

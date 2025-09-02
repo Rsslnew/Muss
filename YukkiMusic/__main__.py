@@ -60,7 +60,8 @@ async def init():
                 ["git", "clone", config.EXTRA_PLUGINS_REPO, "xtraplugins"]
             )
             if result["returncode"] != 0:
-                logger.error(f"Error cloning extra plugins: {result['stderr']}")
+                logger.error(
+                    f"Error cloning extra plugins: {result['stderr']}")
                 exit()
 
         req = os.path.join("xtraplugins", "requirements.txt")
@@ -69,7 +70,8 @@ async def init():
                 ["uv", "pip", "install", "--system", "-r", req]
             )
             if result["returncode"] != 0:
-                logger.error(f"Error installing requirements: {result['stderr']}")
+                logger.error(
+                    f"Error installing requirements: {result['stderr']}")
 
         for mod in app.load_plugins_from("xtraplugins"):
             if mod and hasattr(mod, "__MODULE__") and mod.__MODULE__:

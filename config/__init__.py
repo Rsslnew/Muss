@@ -49,7 +49,8 @@ def cookies():
             "Make sure your cookies folder in config/ "
         )
 
-    txt_files = [file for file in _os.listdir(folder_path) if file.endswith(".txt")]
+    txt_files = [file for file in _os.listdir(
+        folder_path) if file.endswith(".txt")]
     if not txt_files:
         raise FileNotFoundError(
             "No cookies found in the 'cookies' directory."

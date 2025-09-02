@@ -41,11 +41,17 @@ API_HASH = getenv("API_HASH", "f98fb981d3d04c21a14cafe1c0bcce46")
 
 
 # Get it from @Botfather in Telegram.
-BOT_TOKEN = getenv("BOT_TOKEN", "8480058032:AAFIOnoTq1ZCrnrOi5K7CxXloYB0nAaMfE8")
+BOT_TOKEN = getenv(
+    "BOT_TOKEN",
+    "8480058032:AAFIOnoTq1ZCrnrOi5K7CxXloYB0nAaMfE8")
 
 
-# Database to save your chats and stats... Get MongoDB:-  https://telegra.ph/How-To-get-Mongodb-URI-04-06
-MONGO_DB_URI = getenv("MONGO_DB_URI", "mongodb+srv://musiccnew:music12345@musiccnew.uv0yegc.mongodb.net/?retryWrites=true&w=majority")
+# Database to save your chats and stats... Get MongoDB:-
+# https://telegra.ph/How-To-get-Mongodb-URI-04-06
+MONGO_DB_URI = getenv(
+    "MONGO_DB_URI",
+    "mongodb+srv://musiccnew:music12345@musiccnew.uv0yegc.mongodb.net/?retryWrites=true&w=majority",
+)
 
 # Your cookies pasted link on batbin.me
 # you can skip if you are adding cookies
@@ -58,7 +64,8 @@ CLEANMODE_DELETE_MINS = int(
 )  # Remember to give value in Minute
 
 
-# Custom max audio(music) duration for voice chat. set DURATION_LIMIT in variables with your own time(mins), Default to 60 mins.
+# Custom max audio(music) duration for voice chat. set DURATION_LIMIT in
+# variables with your own time(mins), Default to 60 mins.
 
 DURATION_LIMIT_MIN = int(
     getenv("DURATION_LIMIT", "300")
@@ -94,7 +101,8 @@ OWNER_ID = list(
 # Get it from http://dashboard.heroku.com/account
 HEROKU_API_KEY = getenv("HEROKU_API_KEY")
 
-# You have to Enter the app name which you gave to identify your  Music Bot in Heroku.
+# You have to Enter the app name which you gave to identify your  Music
+# Bot in Heroku.
 HEROKU_APP_NAME = getenv("HEROKU_APP_NAME")
 
 
@@ -121,7 +129,8 @@ SUPPORT_GROUP = getenv(
 )  # Example:- https://t.me/TheTeamVk
 
 
-# Set it in True if you want to leave your assistant after a certain amount of time. [Set time via AUTO_LEAVE_ASSISTANT_TIME]
+# Set it in True if you want to leave your assistant after a certain
+# amount of time. [Set time via AUTO_LEAVE_ASSISTANT_TIME]
 AUTO_LEAVING_ASSISTANT = is_bool(getenv("AUTO_LEAVING_ASSISTANT", "False"))
 
 # Time after which you're assistant account will leave chats automatically.
@@ -130,7 +139,9 @@ AUTO_LEAVE_ASSISTANT_TIME = int(
 )  # Remember to give value in Seconds
 
 
-# Set it true if you want your bot to be private only [You'll need to allow CHAT_ID via /authorize command then only your bot will play music in that chat.]
+# Set it true if you want your bot to be private only [You'll need to
+# allow CHAT_ID via /authorize command then only your bot will play music
+# in that chat.]
 PRIVATE_BOT_MODE = is_bool(getenv("PRIVATE_BOT_MODE", "False"))
 
 
@@ -142,24 +153,30 @@ TELEGRAM_DOWNLOAD_EDIT_SLEEP = int(getenv("TELEGRAM_EDIT_SLEEP", "5"))
 
 
 # Your Github Repo.. Will be shown on /start Command
-GITHUB_REPO = getenv("GITHUB_REPO", "https://github.com/TheTeamVivek/YukkiMusic")
+GITHUB_REPO = getenv(
+    "GITHUB_REPO",
+    "https://github.com/TheTeamVivek/YukkiMusic")
 
 
 # Spotify Client.. Get it from https://developer.spotify.com/dashboard
-SPOTIFY_CLIENT_ID = getenv("SPOTIFY_CLIENT_ID", "19609edb1b9f4ed7be0c8c1342039362")
+SPOTIFY_CLIENT_ID = getenv(
+    "SPOTIFY_CLIENT_ID",
+    "19609edb1b9f4ed7be0c8c1342039362")
 SPOTIFY_CLIENT_SECRET = getenv(
     "SPOTIFY_CLIENT_SECRET", "409e31d3ddd64af08cfcc3b0f064fcbe"
 )
 
 
-# Maximum number of video calls allowed on bot. You can later set it via /set_video_limit on telegram
+# Maximum number of video calls allowed on bot. You can later set it via
+# /set_video_limit on telegram
 VIDEO_STREAM_LIMIT = int(getenv("VIDEO_STREAM_LIMIT", "999"))
 
 
 # Maximum Limit Allowed for users to save playlists on bot's server
 SERVER_PLAYLIST_LIMIT = int(getenv("SERVER_PLAYLIST_LIMIT", "25"))
 
-# MaximuM limit for fetching playlist's track from youtube, spotify, apple links.
+# MaximuM limit for fetching playlist's track from youtube, spotify, apple
+# links.
 PLAYLIST_FETCH_LIMIT = int(getenv("PLAYLIST_FETCH_LIMIT", "25"))
 
 
@@ -183,7 +200,12 @@ SET_CMDS = is_bool(getenv("SET_CMDS", "False"))
 
 # You'll need a Pyrogram String Session for these vars. See config/README.md for more information.
 # Get the environment variable with a default value of an empty
-STRING_SESSIONS = parse_list(getenv("STRING_SESSIONS", "BQFRRMcAb4jpgIhSIZnSf0aGeojhOtWtMxE5uL9bOKMLw6D5aN1f1Yv6h6bGTd0UrA1fl91yK9-Cb-Sk0dVBRzG3CkU4lzKnNW9RvsozgvYZu8B-Yr4ht95qu_u-98yfZ4LjYi_urcPsA0HwOQHIbZOb_aTlvrI2BvvbRd2pXXzmNAWsloKZyRo90JjhZTJfwJ3UZAlcxcenE3dAMRr2mKRE4Fqfy3RbcxV9FFqVKJY4DX5O8gahTr8ClIlFqDeayU_xV-3mGbwKHRmHEMdk1APDgwuPP_am8E4Gz3XBQWd1AstpLhuFksFik2J5LgmjQNwYG0TTCDkDdBbBP3eWZ9tg84h_AgAAAAGxhWVoAA"))
+STRING_SESSIONS = parse_list(
+    getenv(
+        "STRING_SESSIONS",
+        "BQFRRMcAb4jpgIhSIZnSf0aGeojhOtWtMxE5uL9bOKMLw6D5aN1f1Yv6h6bGTd0UrA1fl91yK9-Cb-Sk0dVBRzG3CkU4lzKnNW9RvsozgvYZu8B-Yr4ht95qu_u-98yfZ4LjYi_urcPsA0HwOQHIbZOb_aTlvrI2BvvbRd2pXXzmNAWsloKZyRo90JjhZTJfwJ3UZAlcxcenE3dAMRr2mKRE4Fqfy3RbcxV9FFqVKJY4DX5O8gahTr8ClIlFqDeayU_xV-3mGbwKHRmHEMdk1APDgwuPP_am8E4Gz3XBQWd1AstpLhuFksFik2J5LgmjQNwYG0TTCDkDdBbBP3eWZ9tg84h_AgAAAAGxhWVoAA",
+    )
+)
 
 #  __     ___    _ _  ___  _______   __  __ _    _  _____ _____ _____
 #  \ \   / / |  | | |/ / |/ /_   _| |  \/  | |  | |/ ____|_   _/ ____|
@@ -277,7 +299,11 @@ SPOTIFY_PLAYLIST_IMG_URL = getenv(
 
 def time_to_seconds(time):
     stringt = str(time)
-    return sum(int(x) * 60**i for i, x in enumerate(reversed(stringt.split(":"))))
+    return sum(
+        int(x) * 60**i for i,
+        x in enumerate(
+            reversed(
+                stringt.split(":"))))
 
 
 def seconds_to_time(seconds):
@@ -287,7 +313,8 @@ def seconds_to_time(seconds):
 
 
 DURATION_LIMIT = int(time_to_seconds(f"{DURATION_LIMIT_MIN}:00"))
-SONG_DOWNLOAD_DURATION_LIMIT = int(time_to_seconds(f"{SONG_DOWNLOAD_DURATION}:00"))
+SONG_DOWNLOAD_DURATION_LIMIT = int(
+    time_to_seconds(f"{SONG_DOWNLOAD_DURATION}:00"))
 
 # Check if LOG_GROUP_ID is a numeric ID
 if LOG_GROUP_ID.lstrip("-").isdigit():

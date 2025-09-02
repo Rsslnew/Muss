@@ -107,7 +107,8 @@ async def gstats_global(client, message: Message, _):
     ) = await youtube.details(videoid, True)
     title = title.title()
     final = f"Top played Tracks on  {app.mention}\n\n**Title:** {title}\n\nPlayed** {co} **times"
-    upl = get_stats_markup(_, True if message.from_user.id in SUDOERS else False)
+    upl = get_stats_markup(
+        _, True if message.from_user.id in SUDOERS else False)
     await app.send_photo(
         message.chat.id,
         photo=thumbnail,
@@ -150,7 +151,8 @@ async def top_users_ten(client, query, _):
     def get_stats():
         results = {}
         for i in stats:
-            top_list = stats[i] if what in ["Chats", "Users"] else stats[i]["spot"]
+            top_list = stats[i] if what in [
+                "Chats", "Users"] else stats[i]["spot"]
             results[str(i)] = top_list
             list_arranged = dict(
                 sorted(
@@ -261,12 +263,12 @@ async def top_overall_stats(client, query, _):
     text = f"""**Bot's Stats and information:**
 
 **Imported Modules:** {mod}
-**Served chats:** {served_chats} 
-**Served Users:** {served_users} 
-**Blocked Users:** {blocked} 
-**Sudo Users:** {sudoers} 
-    
-**Total Queries:** {total_queries} 
+**Served chats:** {served_chats}
+**Served Users:** {served_users}
+**Blocked Users:** {blocked}
+**Sudo Users:** {sudoers}
+
+**Total Queries:** {total_queries}
 **Total Assistant:** {assistant}
 **Auto Leaving Assistsant:** {ass}
 
@@ -347,10 +349,10 @@ async def bot_stats(client, query, _):
 **Storage Used:** {used[:4]} ɢiʙ
 **Storage Left:** {free[:4]} ɢiʙ
 
-**Served chats:** {served_chats} 
-**Served users:** {served_users} 
-**Blocked users:** {blocked} 
-**Sudo users:** {sudoers} 
+**Served chats:** {served_chats}
+**Served users:** {served_users}
+**Blocked users:** {blocked}
+**Sudo users:** {sudoers}
 
 **Total DB Storage:** {storage} ᴍʙ
 **Total DB Collection:** {collections}
@@ -367,8 +369,8 @@ async def bot_stats(client, query, _):
 
 
 @app.on_callback_query(
-    filters.regex(pattern=r"^(TOPMARKUPGET|GETSTATS|GlobalStats)$") & ~BANNED_USERS
-)
+    filters.regex(
+        pattern=r"^(TOPMARKUPGET|GETSTATS|GlobalStats)$") & ~BANNED_USERS)
 @languageCB
 async def back_buttons(client, query, _):
     try:

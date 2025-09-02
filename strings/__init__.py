@@ -23,7 +23,8 @@ def get_command(command, lang=None):
     if not data:
         return []
     if lang:
-        return list({cmd.lower() for cmd in data.get(lang, data.get("en", []))})
+        return list({cmd.lower()
+                    for cmd in data.get(lang, data.get("en", []))})
     all_commands = set()
     for lang_commands in data.values():
         all_commands.update(cmd.lower() for cmd in lang_commands)
@@ -37,7 +38,7 @@ def command(
 ):
     if not isinstance(prefixes, list):
         prefixes = [prefixes]
-    prefixes.append("") # Command can work with without prefix
+    prefixes.append("")  # Command can work with without prefix
 
     if not isinstance(commands, list):
         commands = [commands]
@@ -47,7 +48,10 @@ def command(
 
     from pyrogram import filters
 
-    return filters.command(cmds, prefixes=prefixes, case_sensitive=case_sensitive)
+    return filters.command(
+        cmds,
+        prefixes=prefixes,
+        case_sensitive=case_sensitive)
 
 
 def load_yaml(file_path: str) -> dict:
@@ -89,7 +93,8 @@ def update_helpers(data: dict, lang_code: str = "en"):
         if isinstance(value, dict):
             data[dict_key] = update_helpers(value, lang_code)
         elif isinstance(value, str):
-            data[dict_key] = replace_placeholders(value, data, dict_key, lang_code)
+            data[dict_key] = replace_placeholders(
+                value, data, dict_key, lang_code)
     return data
 
 

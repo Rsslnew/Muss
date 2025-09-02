@@ -208,7 +208,9 @@ async def song_helper_cb(client, query, _):
                 text=_["BACK_BUTTON"],
                 callback_data=f"song_back {stype}|{vidid}",
             ),
-            InlineKeyboardButton(text=_["CLOSE_BUTTON"], callback_data="close"),
+            InlineKeyboardButton(
+                text=_["CLOSE_BUTTON"],
+                callback_data="close"),
         )
 
         return await query.edit_message_reply_markup(reply_markup=keyboard)
@@ -247,15 +249,16 @@ async def song_helper_cb(client, query, _):
                 InlineKeyboardButton(
                     text=to,
                     callback_data=f"song_download {stype}|{x['format_id']}|{vidid}",
-                )
-            )
+                ))
 
         keyboard.row(
             InlineKeyboardButton(
                 text=_["BACK_BUTTON"],
                 callback_data=f"song_back {stype}|{vidid}",
             ),
-            InlineKeyboardButton(text=_["CLOSE_BUTTON"], callback_data="close"),
+            InlineKeyboardButton(
+                text=_["CLOSE_BUTTON"],
+                callback_data="close"),
         )
 
         return await query.edit_message_reply_markup(reply_markup=keyboard)

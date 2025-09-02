@@ -1,10 +1,12 @@
 # YukkiMusic/utils/fallback.py — robust YouTube fallback via yt-dlp
-import os
 import asyncio
-from typing import Tuple, Dict, Any
-from datetime import timedelta
+import os
 import tempfile
+from datetime import timedelta
+from typing import Any, Dict, Tuple
+
 import yt_dlp
+
 
 def _ydl_opts(video: bool, outdir: str, cookies: str | None) -> dict:
     # Output template
@@ -32,14 +34,18 @@ def _ydl_opts(video: bool, outdir: str, cookies: str | None) -> dict:
     else:
         opts["format"] = "bestaudio/best"
         # Convert ke audio via ffmpeg
-        opts["postprocessors"] = [{
-            "key": "FFmpegExtractAudio",
-            "preferredcodec": "opus",
-            "preferredquality": "128",
-        }]
+        opts["postprocessors"] = [
+            {
+                "key": "FFmpegExtractAudio",
+                "preferredcodec": "opus",
+                "preferredquality": "128",
+            }
+        ]
     return opts
 
-async def download(query: str, video: bool = False) -> Tuple[str, Dict[str, Any], bool]:
+
+async def download(
+        query: str, video: bool = False) -> Tuple[str, Dict[str, Any], bool]:
     """
     Fallback unduhan:
       - Jika query sudah URL YouTube: pakai langsung.
@@ -47,10 +53,19 @@ async def download(query: str, video: bool = False) -> Tuple[str, Dict[str, Any]
     Return: (file_path, metadata, video_flag)
     Raise: ValueError dengan pesan jelas jika tetap gagal.
     """
-    url = query if query.startswith(("http", "www.youtube.com", "youtu.be", "youtube.com")) else f"ytsearch1:{query}"
+    url = (
+        query if query.startswith(
+            ("http",
+             "www.youtube.com",
+             "youtu.be",
+             "youtube.com")) else f"ytsearch1:{query}")
     # Cari cookies dari ENV atau file lokal
     cookies_env = os.getenv("YTDLP_COOKIES")
-    cookies_guess = cookies_env if cookies_env else ("cookies.txt" if os.path.exists("cookies.txt") else None)
+    cookies_guess = (
+        cookies_env
+        if cookies_env
+        else ("cookies.txt" if os.path.exists("cookies.txt") else None)
+    )
     outdir = tempfile.gettempdir()
 
     def _run_blocking():

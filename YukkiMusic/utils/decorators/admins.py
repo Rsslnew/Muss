@@ -162,8 +162,7 @@ def ActualAdminCB(mystic):
                 )
 
                 if a is None or (
-                    a.privileges is None or not a.privileges.can_manage_video_chats
-                ):
+                        a.privileges is None or not a.privileges.can_manage_video_chats):
                     if query.from_user.id not in SUDOERS:
                         token = await int_to_alpha(query.from_user.id)
                         _check = await get_authuser_names(query.from_user.id)
