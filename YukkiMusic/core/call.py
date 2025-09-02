@@ -158,45 +158,45 @@ class Call:
             self.calls.append(pycall)
 
     async def _safe_play(
-    self,
-    assistant,
-    chat_id: int,
-    stream: MediaStream,
-    call_config: GroupCallConfig,
-    audio_params=None,
-):
-    """
-    Pembungkus assistant.play dengan fallback saat ffprobe gagal
-    (JSONDecodeError / ProcessLookupError). audio_params opsional.
-    """
-    try:
-        return await assistant.play(chat_id, stream, config=call_config)
-    except json.JSONDecodeError:
-        logger.warning("ffprobe JSONDecodeError → fallback ke silence.")
+        self,
+        assistant,
+        chat_id: int,
+        stream: MediaStream,
+        call_config: GroupCallConfig,
+        audio_params=None,
+    ):
+        """
+        Pembungkus assistant.play dengan fallback saat ffprobe gagal
+        (JSONDecodeError / ProcessLookupError). audio_params opsional.
+        """
         try:
-            fallback_path = await _ensure_silence_file()
-            ap = audio_params if audio_params is not None else AudioQuality.STANDARD
-            silent_stream = MediaStream(
-                fallback_path,
-                audio_parameters=ap,
-                video_flags=MediaStream.Flags.IGNORE,
-            )
-            return await assistant.play(chat_id, silent_stream, config=call_config)
-        except Exception:
-            raise
-    except ProcessLookupError:
-        logger.warning("ProcessLookupError saat terminate ffprobe → retry 1x dengan silence.")
-        try:
-            fallback_path = await _ensure_silence_file()
-            ap = audio_params if audio_params is not None else AudioQuality.STANDARD
-            silent_stream = MediaStream(
-                fallback_path,
-                audio_parameters=ap,
-                video_flags=MediaStream.Flags.IGNORE,
-            )
-            return await assistant.play(chat_id, silent_stream, config=call_config)
-        except Exception:
-            raise
+            return await assistant.play(chat_id, stream, config=call_config)
+        except json.JSONDecodeError:
+            logger.warning("ffprobe JSONDecodeError → fallback ke silence.")
+            try:
+                fallback_path = await _ensure_silence_file()
+                ap = audio_params if audio_params is not None else AudioQuality.STANDARD
+                silent_stream = MediaStream(
+                    fallback_path,
+                    audio_parameters=ap,
+                    video_flags=MediaStream.Flags.IGNORE,
+                )
+                return await assistant.play(chat_id, silent_stream, config=call_config)
+            except Exception:
+                raise
+        except ProcessLookupError:
+            logger.warning("ProcessLookupError saat terminate ffprobe → retry 1x dengan silence.")
+            try:
+                fallback_path = await _ensure_silence_file()
+                ap = audio_params if audio_params is not None else AudioQuality.STANDARD
+                silent_stream = MediaStream(
+                    fallback_path,
+                    audio_parameters=ap,
+                    video_flags=MediaStream.Flags.IGNORE,
+                )
+                return await assistant.play(chat_id, silent_stream, config=call_config)
+            except Exception:
+                raise
 
     async def pause_stream(self, chat_id: int):
         assistant = await group_assistant(self, chat_id)
