@@ -416,6 +416,9 @@ broad_5: "**Penggunaan**:\n/broadcast [PESAN] atau [Balas ke Pesan]"
 broad_6: "❗ Harap berikan beberapa teks untuk disiarkan."
 broad_7: "**📬 Pesan disiarkan ke {0} pengguna dengan {1} pin dari bot.**"
 
+Tentu, berikut terjemahan string yang Anda berikan ke dalam Bahasa Indonesia:
+ 
+plaintext  
 # Heroku
 heroku_1: "🔑 Harap pastikan **Kunci API Heroku** Anda, **Nama Aplikasi** Anda dikonfigurasi dengan benar di Heroku."
 heroku_2: "📜 Anda hanya bisa mendapatkan log aplikasi Heroku."
@@ -464,126 +467,128 @@ gban_11: "⏳ Mendapatkan daftar pengguna yang di-gban..."
 # Helpers
 
 AUTH_HELPER: |
-<b>Pengguna Otorisasi dapat menggunakan perintah Admin tanpa hak admin di obrolan Anda.</b>
+  <b>Pengguna Otorisasi dapat menggunakan perintah Admin tanpa hak admin di obrolan Anda.</b>
   
-<b>✧ {AUTH_COMMAND}</b> [Username] - Tambahkan pengguna ke DAFTAR OTORISASI Grup.
+  <b>✧ {AUTH_COMMAND}</b> [Username] - Tambahkan pengguna ke DAFTAR OTORISASI Grup.
   
-<b>✧ {UNAUTH_COMMAND}</b> [Username] - Hapus pengguna dari DAFTAR OTORISASI grup.
+  <b>✧ {UNAUTH_COMMAND}</b> [Username] - Hapus pengguna dari DAFTAR OTORISASI grup.
   
-<b>✧ {AUTHUSERS_COMMAND}</b> - Periksa DAFTAR OTORISASI Grup.
+  <b>✧ {AUTHUSERS_COMMAND}</b> - Periksa DAFTAR OTORISASI Grup.
 
 ADMIN_HELPER: |
-<b>c singkatan dari putar saluran</b>
+  <b>c singkatan dari putar saluran</b>
   
-<b>✧ {PAUSE_COMMAND}</b> - Jeda musik yang sedang diputar.
-<b>✧ {RESUME_COMMAND}</b> - Lanjutkan musik yang dijeda.
-<b>✧ {MUTE_COMMAND}</b> - Bisukan musik yang sedang diputar.
-<b>✧ {UNMUTE_COMMAND}</b> - Aktifkan suara musik yang dibisukan.
-<b>✧ {SKIP_COMMAND}</b> - Lewati musik yang sedang diputar.
-<b>✧ {STOP_COMMAND}</b> - Hentikan musik yang sedang diputar.
-<b>✧ {SHUFFLE_COMMAND}</b> - Acak daftar putar/lagu yang diantrekan secara acak.
-<b>✧ {SEEK_COMMAND}</b> - Majukan pencarian musik.
-<b>✧ {SEEK_BACK_COMMAND}</b> - Mundurkan pencarian musik ke durasi Anda.
-<b>✧ {REBOOT_COMMAND}</b> - Reboot bot untuk obrolan Anda.
+  <b>✧ {PAUSE_COMMAND}</b> - Jeda musik yang sedang diputar.
+  <b>✧ {RESUME_COMMAND}</b> - Lanjutkan musik yang dijeda.
+  <b>✧ {MUTE_COMMAND}</b> - Bisukan musik yang sedang diputar.
+  <b>✧ {UNMUTE_COMMAND}</b> - Aktifkan suara musik yang dibisukan.
+  <b>✧ {SKIP_COMMAND}</b> - Lewati musik yang sedang diputar.
+  <b>✧ {STOP_COMMAND}</b> - Hentikan musik yang sedang diputar.
+  <b>✧ {SHUFFLE_COMMAND}</b> - Acak daftar putar/lagu yang diantrekan secara acak.
+  <b>✧ {SEEK_COMMAND}</b> - Majukan pencarian musik.
+  <b>✧ {SEEK_BACK_COMMAND}</b> - Mundurkan pencarian musik ke durasi Anda.
+  <b>✧ {REBOOT_COMMAND}</b> - Reboot bot untuk obrolan Anda.
   
-<b>✧ {SKIP_COMMAND}</b> [Angka (Contoh: 3)] - Lewati musik ke nomor tertentu. Contoh: <b>/skip 3</b> akan melewati ke musik ketiga yang diantrekan dan akan mengabaikan 1 dan 2 dalam antrean.
+  <b>✧ {SKIP_COMMAND}</b> [Angka (Contoh: 3)] - Lewati musik ke nomor tertentu. Contoh: <b>/skip 3</b> akan melewati ke musik ketiga yang diantrekan dan akan mengabaikan 1 dan 2 dalam antrean.
   
-<b>✧ {LOOP_COMMAND}</b> [Aktifkan/Nonaktifkan] atau [Angka antara 1-10] - Saat diaktifkan, bot akan memutar musik saat ini 1-10 kali dalam obrolan suara. Nilai loop default adalah 10 kali.
+  <b>✧ {LOOP_COMMAND}</b> [Aktifkan/Nonaktifkan] atau [Angka antara 1-10] - Saat diaktifkan, bot akan memutar musik saat ini 1-10 kali dalam obrolan suara. Nilai loop default adalah 10 kali.
 
 ACTIVE_HELPER: |
-<b>✧ {ACTIVEVC_COMMAND}</b> - Periksa obrolan suara aktif di bot.
+  <b>✧ {ACTIVEVC_COMMAND}</b> - Periksa obrolan suara aktif di bot.
   
-<b>✧ {ACTIVEVIDEO_COMMAND}</b> - Periksa panggilan suara dan video aktif di bot.
+  <b>✧ {ACTIVEVIDEO_COMMAND}</b> - Periksa panggilan suara dan video aktif di bot.
   
-<b>✧ {AC_COMMAND}</b> - Periksa panggilan video aktif di bot.
+  <b>✧ {AC_COMMAND}</b> - Periksa panggilan video aktif di bot.
   
-<b>✧ {STATS_COMMAND}</b> - Periksa statistik bot.
+  <b>✧ {STATS_COMMAND}</b> - Periksa statistik bot.
 
 PLAY_HELPER: |
-<b>✧ {PLAY_COMMAND}</b> - Bot akan mulai memutar kueri yang Anda berikan di obrolan suara atau mengalirkan tautan langsung di obrolan suara.
+  <b>✧ {PLAY_COMMAND}</b> - Bot akan mulai memutar kueri yang Anda berikan di obrolan suara atau mengalirkan tautan langsung di obrolan suara.
   
-<b>✧ {PLAYMODE_COMMAND}</b> - Putar Paksa menghentikan trek yang sedang diputar di obrolan suara dan mulai memutar trek yang dicari secara instan tanpa mengganggu/menghapus antrean.
+  <b>✧ {PLAYMODE_COMMAND}</b> - Putar Paksa menghentikan trek yang sedang diputar di obrolan suara dan mulai memutar trek yang dicari secara instan tanpa mengganggu/menghapus antrean.
   
-<b>✧ {CHANNELPLAY_COMMAND}</b> - Hubungkan saluran ke grup dan alirkan musik di obrolan suara saluran dari grup Anda.
+  <b>✧ {CHANNELPLAY_COMMAND}</b> - Hubungkan saluran ke grup dan alirkan musik di obrolan suara saluran dari grup Anda.
   
-<b>✧ {STREAM_COMMAND}</b> - Alirkan URL yang Anda yakini langsung atau m3u8 yang tidak dapat diputar oleh /play.
+  <b>✧ {STREAM_COMMAND}</b> - Alirkan URL yang Anda yakini langsung atau m3u8 yang tidak dapat diputar oleh /play.
 
 GCAST_HELPER: |
-<b>{BROADCAST_COMMAND} [Pesan atau Balas ke pesan apa pun]</b> » Siarkan pesan ke obrolan bot yang dilayani
-<u>Mode Penyiaran:</u>
+  <b>{BROADCAST_COMMAND} [Pesan atau Balas ke pesan apa pun]</b> » Siarkan pesan ke obrolan bot yang dilayani
+  <u>Mode Penyiaran:</u>
   
-<b><code>-pin</code></b> » Menyematkan pesan yang Anda siarkan di obrolan yang dilayani
+  <b><code>-pin</code></b> » Menyematkan pesan yang Anda siarkan di obrolan yang dilayani
   
-<b><code>-pinloud</code></b> » Menyematkan pesan yang Anda siarkan di obrolan yang dilayani dan mengirimkan pemberitahuan kepada anggota
+  <b><code>-pinloud</code></b> » Menyematkan pesan yang Anda siarkan di obrolan yang dilayani dan mengirimkan pemberitahuan kepada anggota
   
-<b><code>-user</code></b> » Siarkan pesan ke pengguna yang telah memulai bot Anda [Anda juga dapat menyematkan pesan dengan menambahkan `-pin` atau `-pinloud`]
+  <b><code>-user</code></b> » Siarkan pesan ke pengguna yang telah memulai bot Anda [Anda juga dapat menyematkan pesan dengan menambahkan `-pin` atau `-pinloud`]
   
-<b><code>-assistant</code></b> » Siarkan pesan Anda melalui semua asisten bot
+  <b><code>-assistant</code></b> » Siarkan pesan Anda melalui semua asisten bot
   
-<b><code>-nobot</code></b> » Memastikan bahwa **bot** tidak menyiarkan pesan [Berguna ketika Anda tidak ingin menyiarkan pesan ke grup]
+  <b><code>-nobot</code></b> » Memastikan bahwa **bot** tidak menyiarkan pesan [Berguna ketika Anda tidak ingin menyiarkan pesan ke grup]
   
-<b>Contoh:</b> <code>/{BROADCAST_COMMAND} -user -assistant -pin Pengujian siaran</code>
+  > <b>Contoh:</b> <code>/{BROADCAST_COMMAND} -user -assistant -pin Pengujian siaran</code>
 
 BOT_HELPER: |
-<b>★ {GSTATS_COMMAND}</b> - Dapatkan 10 Trek Teratas Statistik Global, 10 Pengguna Teratas Bot, 10 Obrolan Teratas di Bot, 10 Teratas Diputar di obrolan, dll.
+  <b>★ {GSTATS_COMMAND}</b> - Dapatkan 10 Trek Teratas Statistik Global, 10 Pengguna Teratas Bot, 10 Obrolan Teratas di Bot, 10 Teratas Diputar di obrolan, dll.
   
-<b>★ {SUDOUSERS_COMMAND}</b> - Periksa pengguna Sudo bot.
+  <b>★ {SUDOUSERS_COMMAND}</b> - Periksa pengguna Sudo bot.
   
-<b>★ {LYRICS_COMMAND} [Nama Musik]</b> - Cari lirik untuk musik tertentu di web.
+  <b>★ {LYRICS_COMMAND} [Nama Musik]</b> - Cari lirik untuk musik tertentu di web.
   
-<b>★ {SONG_COMMAND} [Nama Trek] atau [Tautan YT]</b> - Unduh trek apa pun dari YouTube dalam format MP3 atau MP4.
+  <b>★ {SONG_COMMAND} [Nama Trek] atau [Tautan YT]</b> - Unduh trek apa pun dari YouTube dalam format MP3 atau MP4.
   
-<b>★ {QUEUE_COMMAND}</b> - Periksa daftar antrean musik.
+  <b>★ {QUEUE_COMMAND}</b> - Periksa daftar antrean musik.
   
-<u><b>⚡️Bot Pribadi:</b></u>
+  <u><b>⚡️Bot Pribadi:</b></u>
   
-<b>✧ {AUTHORIZE_COMMAND} [ID_OBROLAN]</b> - Izinkan obrolan untuk menggunakan bot Anda.
+  <b>✧ {AUTHORIZE_COMMAND} [ID_OBROLAN]</b> - Izinkan obrolan untuk menggunakan bot Anda.
   
-<b>✧ {UNAUTHORIZE_COMMAND} [ID_OBROLAN]</b> - Larang obrolan menggunakan bot Anda.
+  <b>✧ {UNAUTHORIZE_COMMAND} [ID_OBROLAN]</b> - Larang obrolan menggunakan bot Anda.
   
-<b>✧ {AUTHORIZED_COMMAND}</b> - Periksa semua obrolan yang diizinkan dari bot Anda.
+  <b>✧ {AUTHORIZED_COMMAND}</b> - Periksa semua obrolan yang diizinkan dari bot Anda.
 
 PLIST_HELPER: |
-<b>{PLAYLIST_COMMAND}</b> - Periksa seluruh daftar putar Anda di server bot
+  <b>{PLAYLIST_COMMAND}</b> - Periksa seluruh daftar putar Anda di server bot
   
-<b>{DELETE_PLAYLIST_COMMAND}</b> - Hapus lagu apa pun dari daftar putar yang Anda simpan
+  <b>{DELETE_PLAYLIST_COMMAND}</b> - Hapus lagu apa pun dari daftar putar yang Anda simpan
   
-<b>{PLAY_PLAYLIST_COMMAND}</b> - Mulai putar daftar putar yang Anda simpan dalam **audio**
+  <b>{PLAY_PLAYLIST_COMMAND}</b> - Mulai putar daftar putar yang Anda simpan dalam **audio**
   
-<b>{PLAY_PLAYLIST_COMMAND}</b> - Mulai putar daftar putar Anda dalam **video**
+  <b>{PLAY_PLAYLIST_COMMAND}</b> - Mulai putar daftar putar Anda dalam **video**
 
 BLIST_HELPER: |
-<b>✧ {BLACKLISTCHAT_COMMAND}</b> [ID obrolan] - Masukkan obrolan apa pun ke daftar hitam agar tidak menggunakan Bot Musik.
-<b>✧ {WHITELISTCHAT_COMMAND}</b> [ID obrolan] - Masukkan obrolan daftar hitam mana pun ke daftar putih agar menggunakan Bot Musik.
-<b>✧ {BLACKLISTEDCHAT_COMMAND}</b> - Periksa semua obrolan yang diblokir.
+  <b>✧ {BLACKLISTCHAT_COMMAND}</b> [ID obrolan] - Masukkan obrolan apa pun ke daftar hitam agar tidak menggunakan Bot Musik.
+  <b>✧ {WHITELISTCHAT_COMMAND}</b> [ID obrolan] - Masukkan obrolan daftar hitam mana pun ke daftar putih agar menggunakan Bot Musik.
+  <b>✧ {BLACKLISTEDCHAT_COMMAND}</b> - Periksa semua obrolan yang diblokir.
   
-<b>✧ {BLOCK_COMMAND}</b> [Username atau balas ke pengguna] - Mencegah pengguna menggunakan perintah bot.
-<b>✧ {UNBLOCK_COMMAND}</b> [Username atau balas ke pengguna] - Hapus pengguna dari daftar blokir bot.
-<b>✧ {BLOCKED_COMMAND}</b> - Periksa daftar pengguna yang diblokir.
+  <b>✧ {BLOCK_COMMAND}</b> [Username atau balas ke pengguna] - Mencegah pengguna menggunakan perintah bot.
+  <b>✧ {UNBLOCK_COMMAND}</b> [Username atau balas ke pengguna] - Hapus pengguna dari daftar blokir bot.
+  <b>✧ {BLOCKED_COMMAND}</b> - Periksa daftar pengguna yang diblokir.
   
-<b>✧ {GBAN_COMMAND}</b> [Username atau balas ke pengguna] - Gban pengguna dari semua obrolan yang dilayani dan hentikan mereka menggunakan bot Anda.
-<b>✧ {UNGBAN_COMMAND}</b> [Username atau balas ke pengguna] - Hapus pengguna dari daftar gban bot dan izinkan mereka menggunakan bot Anda.
-<b>✧ {GBANNED_COMMAND}</b> - Periksa daftar pengguna gban.
+  <b>✧ {GBAN_COMMAND}</b> [Username atau balas ke pengguna] - Gban pengguna dari semua obrolan yang dilayani dan hentikan mereka menggunakan bot Anda.
+  <b>✧ {UNGBAN_COMMAND}</b> [Username atau balas ke pengguna] - Hapus pengguna dari daftar gban bot dan izinkan mereka menggunakan bot Anda.
+  <b>✧ {GBANNED_COMMAND}</b> - Periksa daftar pengguna gban.
 
 DEV_HELPER: |
-<b><u>Tambahkan dan hapus sudoers:</u></b>
+  <b><u>Tambahkan dan hapus sudoers:</u></b>
   
-<b>{ADDSUDO_COMMAND} [Username atau balas ke pengguna] - Tambahkan sudo di bot Anda</b>
-<b>{DELSUDO_COMMAND} [Username atau id pengguna atau balas ke pengguna] - Hapus dari sudoers bot</b>
-<b>{SUDOUSERS_COMMAND} - Dapatkan daftar semua sudoers</b>
+  <b>{ADDSUDO_COMMAND} [Username atau balas ke pengguna] - Tambahkan sudo di bot Anda</b>
+  <b>{DELSUDO_COMMAND} [Username atau id pengguna atau balas ke pengguna] - Hapus dari sudoers bot</b>
+  <b>{SUDOUSERS_COMMAND} - Dapatkan daftar semua sudoers</b>
   
-<b><u>Heroku:</u></b>
+  <b><u>Heroku:</u></b>
   
-<b>{USAGE_COMMAND}</b> - Penggunaan Dyno
-<b>{GETVAR_COMMAND} [Nama Variabel] - Dapatkan variabel konfigurasi dari variabel</b>
-<b>{DELVAR_COMMAND} [Nama Variabel] - Hapus variabel dari variabel</b>
-<b>{SETVAR_COMMAND} [Nama Variabel] [Nilai] - Tambahkan atau perbarui variabel. Pisahkan variabel dan nilainya dengan spasi</b>
+  <b>{USAGE_COMMAND}</b> - Penggunaan Dyno
+  <b>{GETVAR_COMMAND} [Nama Variabel] - Dapatkan variabel konfigurasi dari variabel</b>
+  <b>{DELVAR_COMMAND} [Nama Variabel] - Hapus variabel dari variabel</b>
+  <b>{SETVAR_COMMAND} [Nama Variabel] [Nilai] - Tambahkan atau perbarui variabel. Pisahkan variabel dan nilainya dengan spasi</b>
   
-<b><u>Perintah bot:</u></b>
-<b>{RESTART_COMMAND}</b> - Mulai ulang bot (khusus SUDOERS)
-<b>{UPDATE_COMMAND}</b> - Perbarui bot
-<b>{SPEEDTEST_COMMAND}</b> - Periksa kecepatan server
-<b>{MAINTENANCE_COMMAND} [aktifkan / nonaktifkan]</b> - Alihkan mode pemeliharaan bot
-<b>{LOGGER_COMMAND} [aktifkan / nonaktifkan]</b> - Alihkan pencatatan bot dari kueri yang dicari ke grup log
-<b>{GETLOG_COMMAND} [Jumlah baris]</b> - Dapatkan log dari server
-<b>{AUTOEND_COMMAND} [aktifkan / nonaktifkan]</b> - Secara otomatis mengakhiri aliran setelah 30 detik jika tidak ada yang mendengarkan lagu.
+  <b><u>Perintah bot:</u></b>
+  
+  <b>{RESTART_COMMAND}</b> - Mulai ulang bot (khusus SUDOERS)
+  <b>{UPDATE_COMMAND}</b> - Perbarui bot
+  <b>{SPEEDTEST_COMMAND}</b> - Periksa kecepatan server
+  <b>{MAINTENANCE_COMMAND} [aktifkan / nonaktifkan]</b> - Alihkan mode pemeliharaan bot
+  <b>{LOGGER_COMMAND} [aktifkan / nonaktifkan]</b> - Alihkan pencatatan bot dari kueri yang dicari ke grup log
+  <b>{GETLOG_COMMAND} [Jumlah baris]</b> - Dapatkan log dari server
+  <b>{AUTOEND_COMMAND} [aktifkan / nonaktifkan]</b> - Secara otomatis mengakhiri aliran setelah 30 detik jika tidak ada yang mendengarkan lagu
+.
