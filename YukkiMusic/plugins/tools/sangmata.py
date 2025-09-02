@@ -19,7 +19,7 @@ COL_CHATS = "sangmata_chats"     # menyimpan status enable per chat
 COL_USERS = "sangmata_users"     # menyimpan riwayat per user di chat
 
 HISTORY_LIMIT = 25               # batasi panjang riwayat
-CHANGE_COOLDOWN_SEC = 5          # cegah spam notifikasi perubahan
+CHANGE_COOLDOWN_SEC = 60          # cegah spam notifikasi perubahan
 
 # =========================
 # Koneksi Mongo & koleksi
@@ -281,7 +281,7 @@ async def sangmata_detector(_, m: Message):
 # Integrasi ke /help
 __MODULE__ = "Sangmata"
 __HELP__ = """
-Pantau perubahan nama & username ala SangMata (per-grup, tersimpan di MongoDB):
+Pantau perubahan nama & username ala SangMata (per-grup, tersimpan di MongoDB codeBy:@K69661):
 
 • `/sangmata on` / `/sangmata off` — aktif/nonaktifkan (admin)
 • `/sangmata` — lihat status; balas user untuk ringkasan riwayat
