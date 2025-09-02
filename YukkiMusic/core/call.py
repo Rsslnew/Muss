@@ -271,14 +271,25 @@ class Call:
         )
         await assistant.play(chat_id, stream, config=call_config)
 
-    async def stream_call(self, link: str):
+    async def stream_call(self, link):
         assistant = await group_assistant(self, config.LOG_GROUP_ID)
         call_config = GroupCallConfig(auto_start=False)
-        await assistant.play(
+
+        # ambil audio params kalau ada (opsional saja)
+        try:
+            audio_params = await get_audio_bitrate(config.LOG_GROUP_ID)
+        except Exception:
+            audio_params = None
+
+        # mainkan link; kalau ffprobe error → otomatis fallback ke audio hening
+        await self._safe_play(
+            assistant,
             config.LOG_GROUP_ID,
             MediaStream(link),
-            config=call_config,
+            call_config,
+            audio_params=audio_params,
         )
+
         await asyncio.sleep(0.5)
         await assistant.leave_call(config.LOG_GROUP_ID)
 
