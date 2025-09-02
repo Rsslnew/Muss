@@ -323,17 +323,44 @@ class YouTube:
     # --------- Slider (10 hasil) ----------
     @alru_cache(maxsize=None)
     async def slider(self, link: str, query_type: int, videoid: bool | str = None):
-        if videoid:
-            link = self.base + link
-        link = self._clean_link(link)
-        a = VideosSearch(link, limit=10)
-        result = (await a.next()).get("result", [])
-        row = result[query_type]
-        title = row["title"]
-        duration_min = row["duration"]
-        vidid = row["id"]
-        thumbnail = row["thumbnails"][0]["url"].split("?")[0]
-        return title, duration_min, thumbnail, vidid
+    if videoid:
+        link = self.base + link
+    link = self._clean_link(link)
+
+    # Ambil maksimal 10 hasil
+    try:
+        search = VideosSearch(link, limit=10)
+        batch = await search.next()
+        result = batch.get("result") or []
+    except Exception:
+        result = []
+
+    # Jika kosong, buat placeholder supaya tidak IndexError
+    if not result:
+        result = [{
+            "title": "Tidak ada hasil ditemukan",
+            "duration": None,
+            "id": "unknown",
+            "thumbnails": [{"url": "https://i.ytimg.com/img/no_thumbnail.jpg"}],
+        }]
+
+    # Pastikan query_type integer & dibungkus ke rentang hasil
+    try:
+        idx = int(query_type)
+    except Exception:
+        idx = 0
+    idx = idx % len(result)
+
+    row = result[idx]
+    title = _safe_get(row, "title", "Unknown Title")
+    duration_min = _safe_get(row, "duration")
+    vidid = _safe_get(row, "id", "unknown")
+
+    thumbs = _safe_get(row, "thumbnails", [{}])
+    thumb_url = thumbs[0].get("url", "") if thumbs else ""
+    thumbnail = thumb_url.split("?")[0] if thumb_url else "https://i.ytimg.com/img/no_thumbnail.jpg"
+
+    return title, duration_min, thumbnail, vidid
 
     # --------- Download (audio / video merged) ----------
     async def download(
