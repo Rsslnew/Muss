@@ -1,10 +1,10 @@
-# YukkiMusic/core/call.py
-
 import asyncio
 import json
 import logging
+import mimetypes
 import os
 import traceback
+from pathlib import Path
 
 from ntgcalls import TelegramServerError
 from pyrogram.enums import ChatMemberStatus
@@ -56,21 +56,21 @@ from YukkiMusic.utils.inline.play import stream_markup, telegram_markup
 from YukkiMusic.utils.stream.autoclear import auto_clean
 from YukkiMusic.utils.thumbnails import gen_thumb
 
+
 links = {}
 logger = logging.getLogger(__name__)
 
-# ---------- util kualitas & fallback ----------
+# -------------------------------------------------
+# Util kualitas & fallback
+# -------------------------------------------------
 
 def _aq_default(val):
-    """
-    get_audio_bitrate(chat_id) kadang mengembalikan None.
-    PyTgCalls menerima AudioParameters *atau* AudioQuality enum.
-    Kita pakai enum agar aman.
-    """
+    """Fallback aman untuk kualitas audio."""
     return val if val is not None else AudioQuality.MEDIUM
 
 
 def _vq_default(val):
+    """Fallback aman untuk kualitas video."""
     return val if val is not None else VideoQuality.SD_480p
 
 
@@ -78,9 +78,7 @@ _SILENCE_PATH = "/tmp/yukki_silence.mp3"
 
 
 async def _ensure_silence_file() -> str:
-    """
-    Pastikan file audio 1 detik hening tersedia untuk fallback.
-    """
+    """Pastikan file audio hening tersedia sebagai fallback."""
     try:
         if os.path.exists(_SILENCE_PATH) and os.path.getsize(_SILENCE_PATH) > 1000:
             return _SILENCE_PATH
@@ -107,19 +105,56 @@ async def _ensure_silence_file() -> str:
 
 
 def _ffmpeg_vparams(height: int = 480) -> str:
-    """
-    Param aman untuk video agar hardware lemah tidak langsung KO.
-    Tidak wajib, tapi membantu kestabilan.
-    """
+    """Parameter aman untuk transcode ringan (membantu server lemah)."""
     try:
         h = int(height)
     except Exception:
         h = 480
-    # biarkan pytgcalls yang handle sebagian besar, ini hint saja
     return f"-vf scale=-2:{h}"
 
 
-# ---------- helpers stream aman ----------
+# -------------------------------------------------
+# Deteksi kasar audio/video (berbasis ekstensi/mime)
+# -------------------------------------------------
+
+AUDIO_EXTS = {".mp3", ".m4a", ".aac", ".opus", ".ogg", ".oga", ".wav", ".flac"}
+VIDEO_EXTS = {".mp4", ".mkv", ".webm", ".mov", ".m3u8", ".ts"}
+
+
+def _looks_audio(path: str) -> bool:
+    try:
+        suf = Path(str(path)).suffix.lower()
+    except Exception:
+        suf = ""
+    if suf in AUDIO_EXTS:
+        return True
+    mt = (mimetypes.guess_type(str(path))[0] or "").lower()
+    return mt.startswith("audio/")
+
+
+def _looks_video(path: str) -> bool:
+    if isinstance(path, str) and (
+        path.endswith(".m3u8")
+        or path.endswith(".mkv")
+        or path.endswith(".mp4")
+        or path.endswith(".webm")
+        or path.endswith(".mov")
+        or path.endswith(".ts")
+    ):
+        return True
+    try:
+        suf = Path(str(path)).suffix.lower()
+    except Exception:
+        suf = ""
+    if suf in VIDEO_EXTS:
+        return True
+    mt = (mimetypes.guess_type(str(path))[0] or "").lower()
+    return mt.startswith("video/")
+
+
+# -------------------------------------------------
+# Inti Call
+# -------------------------------------------------
 
 class Call:
     def __init__(self):
@@ -128,7 +163,7 @@ class Call:
             pycall = PyTgCalls(client, cache_duration=100)
             self.calls.append(pycall)
 
-    # Wrapper utama SEMUA pemanggilan play()
+    # Bungkus SEMUA pemanggilan play() agar ffprobe error tidak bikin crash
     async def _safe_play(
         self,
         assistant_or_client,
@@ -138,8 +173,10 @@ class Call:
         audio_params=None,
     ):
         """
-        Bungkus assistant.play/client.play agar ffprobe error tidak bikin crash.
-        Logging diturunkan ke DEBUG supaya tidak muncul WARNING lagi.
+        Fallback:
+        - json.JSONDecodeError → play audio hening
+        - ProcessLookupError → play audio hening
+        Logging dibuat DEBUG agar tidak "noise" WARNING.
         """
         try:
             return await assistant_or_client.play(
@@ -165,7 +202,7 @@ class Call:
                 raise
         except ProcessLookupError:
             logger.debug(
-                "ProcessLookupError saat terminate ffprobe → retry dgn audio hening (chat_id=%s)",
+                "ProcessLookupError saat terminate ffprobe → retry dengan audio hening (chat_id=%s)",
                 chat_id,
             )
             try:
@@ -182,7 +219,7 @@ class Call:
             except Exception:
                 raise
 
-    # ---------- kontrol sederhana ----------
+    # -------- Kontrol dasar --------
     async def pause_stream(self, chat_id: int):
         assistant = await group_assistant(self, chat_id)
         await assistant.pause(chat_id)
@@ -288,9 +325,7 @@ class Call:
         )
 
     async def stream_call(self, link):
-        """
-        Dipanggil saat boot untuk memancing izin vc (stream sebentar lalu leave).
-        """
+        """Dipanggil di boot; play sebentar lalu left untuk inisialisasi izin VC."""
         assistant = await group_assistant(self, config.LOG_GROUP_ID)
         call_config = GroupCallConfig(auto_start=False)
         audio_stream_quality = _aq_default(
@@ -307,7 +342,7 @@ class Call:
         await asyncio.sleep(0.5)
         await assistant.leave_call(config.LOG_GROUP_ID)
 
-    # ---------- join chat & join call ----------
+    # -------- Join Chat --------
     async def join_chat(self, chat_id, attempts=1):
         max_attempts = len(assistants) - 1
         userbot = await get_assistant(chat_id)
@@ -393,6 +428,7 @@ class Call:
         except Exception as e:
             raise AssistantErr(_["call_3"].format(type(e).__name__))
 
+    # -------- Join Call (FULL FIX) --------
     async def join_call(
         self,
         chat_id: int,
@@ -406,14 +442,10 @@ class Call:
         video_stream_quality = _vq_default(await get_video_bitrate(chat_id))
         call_config = GroupCallConfig(auto_start=False)
 
-        if video:
-            stream = MediaStream(
-                link,
-                audio_parameters=audio_stream_quality,
-                video_parameters=video_stream_quality,
-                ffmpeg_parameters=_ffmpeg_vparams(480),
-            )
-        elif image and config.PRIVATE_BOT_MODE:
+        wants_video = bool(video)
+
+        # Jika diminta video tapi sumber terlihat audio-only, pakai image+audio (video statis)
+        if wants_video and _looks_audio(str(link)) and image and config.PRIVATE_BOT_MODE:
             stream = MediaStream(
                 image,
                 audio_path=link,
@@ -421,7 +453,16 @@ class Call:
                 video_parameters=video_stream_quality,
                 ffmpeg_parameters=_ffmpeg_vparams(480),
             )
+        elif wants_video:
+            # normal video
+            stream = MediaStream(
+                link,
+                audio_parameters=audio_stream_quality,
+                video_parameters=video_stream_quality,
+                ffmpeg_parameters=_ffmpeg_vparams(480),
+            )
         else:
+            # audio-only
             stream = MediaStream(
                 link,
                 audio_parameters=audio_stream_quality,
@@ -455,10 +496,10 @@ class Call:
 
         await add_active_chat(chat_id)
         await music_on(chat_id)
-        if video:
+        if wants_video:
             await add_active_video_chat(chat_id)
 
-    # ---------- perubahan antrian/auto next ----------
+    # -------- Auto next / ganti stream --------
     async def change_stream(self, client, chat_id):
         check = db.get(chat_id)
         popped = None
@@ -779,7 +820,7 @@ class Call:
                     db[chat_id][0]["mystic"] = run
                     db[chat_id][0]["markup"] = "stream"
 
-    # ---------- ping / lifecycle ----------
+    # -------- Ping & lifecycle --------
     async def ping(self):
         pings = []
         for call in self.calls:
