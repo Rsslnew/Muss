@@ -1,99 +1,113 @@
-# YukkiMusic/plugins/tools/telegraph.py
-
+# plugins/tools/telegraph.py
 import os
-import aiohttp
-from typing import Optional
+import tempfile
+from pathlib import Path
 
 from pyrogram import filters
-from pyrogram.types import Message, InlineKeyboardMarkup, InlineKeyboardButton
+from pyrogram.types import Message
+from telegraph import upload_file
+from requests.exceptions import HTTPError
 
 from YukkiMusic import app
-from config import BANNED_USERS
 
-# === Metadata untuk /help ===
-__MODULE__ = "telegraph"
-__HELP__ = (
-    "Upload media ke telegra.ph\n\n"
-    "• Balas foto / GIF / video (≤ 5MB) dengan:\n"
-    "  └ `/telegraph` atau `/tgupload` atau `/tgraph`\n\n"
-    "Bot akan kirimkan URL telegra.ph siap pakai."
-)
-
-TELEGRAPH_UPLOAD = "https://telegra.ph/upload"
-MAX_SIZE = 5 * 1024 * 1024  # 5MB
+MAX_SIZE = 5 * 1024 * 1024  # 5 MB
+ALLOWED_MIME_PREFIX = ("image/",)  # image/*
+ALLOWED_VIDEO = ("video/mp4",)      # hanya mp4 yang diterima telegraph
 
 
-def _pick_media(msg: Message):
-    """Ambil media yang valid dari pesan atau balasannya."""
-    src = msg.reply_to_message or msg
+def _is_supported(message: Message) -> tuple[bool, str | None]:
+    m = message
+    media = m.photo or m.animation or m.video or m.document
+    if not media:
+        return False, "Balas ke foto/gif/video (mp4) atau dokumen gambar."
+    mime = getattr(media, "mime_type", None)
+    size = getattr(media, "file_size", 0)
 
-    # Prioritas: photo, animation (gif/mp4), video, document (gambar/mp4 kecil)
-    if src and src.photo:
-        return src, "photo"
-    if src and src.animation:
-        return src, "animation"
-    if src and src.video:
-        return src, "video"
-    if src and src.document:
-        mime = (src.document.mime_type or "").lower()
-        if mime.startswith("image/") or mime in ("video/mp4",):
-            return src, "document"
-    return None, None
+    if size and size > MAX_SIZE:
+        return False, f"File kebesaran ({size//1024//1024} MB). Maks 5 MB."
+
+    # photo selalu OK
+    if m.photo:
+        return True, "image/jpeg"
+
+    # video/gif
+    if m.animation:
+        # animation biasanya image/gif → telegraph terima gif
+        return True, "image/gif"
+    if m.video:
+        if mime in ALLOWED_VIDEO:
+            return True, mime
+        return False, f"Video harus .mp4 (mime: {mime})."
+
+    # dokumen gambar (png/jpg/webp)
+    if m.document and mime:
+        if mime.startswith(ALLOWED_MIME_PREFIX) or mime in ("image/gif",):
+            return True, mime
+        return False, f"Tipe tidak didukung oleh telegra.ph: {mime}"
+
+    return False, "Media tidak dikenali."
 
 
-async def _upload_to_telegraph(path: str) -> Optional[str]:
-    """Upload file ke telegra.ph dan kembalikan URL-nya."""
-    async with aiohttp.ClientSession() as session:
-        with open(path, "rb") as f:
-            data = aiohttp.FormData()
-            data.add_field("file", f, filename=os.path.basename(path))
-            async with session.post(TELEGRAPH_UPLOAD, data=data) as resp:
-                if resp.status != 200:
-                    return None
-                js = await resp.json()
-                # contoh respons: [{"src":"/file/xxxx.jpg"}]
-                if isinstance(js, list) and js and "src" in js[0]:
-                    return "https://telegra.ph" + js[0]["src"]
-    return None
-
-
-@app.on_message(
-    filters.command(["telegraph", "tgupload", "tgraph"], prefixes=["/", "!"]) & ~BANNED_USERS
-)
-async def telegraph_cmd(_, m: Message):
-    target, _kind = _pick_media(m)
-    if not target:
-        return await m.reply_text(
-            "Balas **foto / GIF / video (≤ 5MB)** dengan perintah:\n"
-            "`/telegraph`"
-        )
-
-    note = await m.reply_text("⬇️ Mengunduh media...")
+def _maybe_convert_webp(src_path: str) -> str:
+    """
+    Kalau file .webp (sticker/foto), convert ke .png supaya telegraph terima.
+    Perlu pillow: pip install pillow
+    """
+    if not src_path.lower().endswith(".webp"):
+        return src_path
     try:
-        path = await target.download()
-    except Exception as e:
-        await note.edit_text(f"❌ Gagal mengunduh media.\n`{e}`")
-        return
+        from PIL import Image
+        im = Image.open(src_path).convert("RGBA")
+        out = src_path[:-5] + ".png"
+        im.save(out, "PNG")
+        return out
+    except Exception:
+        # kalau Pillow tidak ada / gagal convert, tetap kirim file asli—telegraph kemungkinan akan nolak
+        return src_path
 
+
+@app.on_message(filters.command(["telegraph", "tgraph"]))
+async def telegraph_cmd(_, message: Message):
+    if not message.reply_to_message:
+        return await message.reply_text("Balas ke foto/gif/video (≤ 5 MB) dengan perintah ini.")
+
+    ok, why = _is_supported(message.reply_to_message)
+    if not ok:
+        return await message.reply_text(f"❌ {why}")
+
+    # download
+    downloading = await message.reply_text("⬇️ Mengunduh media…")
     try:
-        size = os.path.getsize(path)
-        if size > MAX_SIZE:
-            await note.edit_text(
-                f"⚠️ Ukuran file **{size/1024/1024:.2f}MB** > batas 5MB.\n"
-                "Kompres/kecilkan dulu lalu coba lagi."
-            )
-            return
+        with tempfile.TemporaryDirectory() as tmp:
+            dl_path = await app.download_media(message.reply_to_message, file_name=tmp)
+            if not dl_path or not Path(dl_path).exists():
+                return await downloading.edit("❌ Gagal mengunduh media dari Telegram.")
 
-        await note.edit_text("🚀 Mengunggah ke telegra.ph...")
-        url = await _upload_to_telegraph(path)
-        if not url:
-            await note.edit_text("❌ Gagal upload ke telegra.ph.")
-            return
+            # convert webp → png kalau perlu
+            up_path = _maybe_convert_webp(dl_path)
 
-        kb = InlineKeyboardMarkup([[InlineKeyboardButton("🔗 Buka", url=url)]])
-        await note.edit_text(f"✅ **Selesai!**\n{url}", reply_markup=kb)
+            # coba upload ke telegra.ph
+            try:
+                paths = upload_file(up_path)  # return list of paths
+                url = "https://telegra.ph" + paths[0]
+                return await downloading.edit(f"✅ Berhasil: {url}")
+            except HTTPError as e:
+                # fallback ke graph.org
+                try:
+                    paths = upload_file(up_path, api_url="https://graph.org")
+                    url = "https://graph.org" + paths[0]
+                    return await downloading.edit(f"✅ Berhasil (fallback): {url}")
+                except Exception:
+                    err = getattr(e, "response", None)
+                    status = err.status_code if err else "unknown"
+                    text = err.text[:200] if err and hasattr(err, "text") else str(e)
+                    return await downloading.edit(
+                        f"❌ Gagal upload ke telegra.ph (HTTP {status}).\n{text}"
+                    )
+            except Exception as e:
+                return await downloading.edit(f"❌ Gagal upload ke telegra.ph.\n{e}")
     finally:
         try:
-            os.remove(path)
+            await message.delete()  # opsional: bersihkan command
         except Exception:
             pass
