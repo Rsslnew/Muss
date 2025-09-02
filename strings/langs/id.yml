@@ -81,3 +81,82 @@ start_4 : "Pengguna sudo dari {0}, {1} baru saja bergabung dengan obrolan Anda."
 start_5 : "🦸 **Supergrup diperlukan** 🦸\n\nHarap ubah **grup** Anda menjadi **supergrup** dan kemudian tambahkan saya kembali.\n\n**Bagaimana cara membuat supergrup?**\n🥱 Jadikan riwayat obrolan grup Anda **terlihat** sekali."
 start_6 : "**Obrolan yang masuk daftar hitam**\n\nObrolan ini masuk daftar hitam karena menggunakan bot. Minta pengguna sudo untuk memasukkan obrolan Anda ke daftar putih, daftar pengguna [sudo]({0})."
 start_7 : "Hai :) Saya hidup sejak **{0}**".
+ 
+# Help Messages
+help_1 : "Klik tombol di bawah untuk informasi lebih lanjut. Jika Anda menghadapi masalah, Anda dapat bertanya di obrolan dukungan.\n\nSemua perintah dapat digunakan dengan: /"
+help_2 : "Hubungi saya di PM untuk bantuan."
+
+# Settings Messages
+setting_1 : "⚙️ **Pengaturan Bot Musik**\n\n🖇**Grup:** {0}\n🔖**ID Grup:** `{1}`\n\n💡**Pilih tombol fungsi dari bawah yang ingin Anda edit atau ubah.**"
+setting_3 : "⁉️ Apa ini?\n\n1) Langsung: Memutar kueri pencarian secara langsung. Gunakan -v untuk memutar video dalam mode langsung.\n\n2) Inline: Mengembalikan Tombol Markup Inline untuk memilih antara video & audio."
+setting_4 : "⁉️ Apa ini?\n\n👥 Semua Orang: Siapa pun dapat menggunakan perintah admin (lewati, jeda, lanjutkan, dll.) yang ada di grup ini.\n\n🙍 Hanya Admin: Hanya admin dan pengguna resmi yang dapat menggunakan perintah admin."
+setting_5 : "Tidak Ada Pengguna Resmi yang Ditemukan\n\nAnda dapat mengizinkan non-admin mana pun untuk menggunakan perintah admin saya dengan /auth dan menghapus dengan menggunakan /unauth."
+setting_9 : "⁉️ Apa ini?\n\nSaat diaktifkan, Bot akan menghapus pesannya setelah {0} untuk membuat obrolan Anda bersih dan jelas."
+setting_10 : "⁉️ Apa ini?\n\n1) Grup: Memutar musik di grup tempat perintah diberikan.\n\n2) Saluran: Memutar musik di saluran yang Anda inginkan. Atur id saluran melalui /channelplay."
+setting_11 : "⁉️ Apa ini?\n\n1) Semua Orang: Siapa pun yang ada di grup ini dapat memutar musik di sini.\n\n2) Hanya Admin: Hanya admin yang dapat memutar musik di grup ini."
+setting_12 : "❌ Anda tidak memiliki id saluran yang ditentukan untuk mode saluran. Harap tentukan dengan /channelplay."
+setting_13 : "Tidak dapat mengubah mode pemutaran dalam panggilan grup aktif. Harap hentikan obrolan suara terlebih dahulu dengan /stop."
+setting_14 : "⁉️ Apa ini?\n\nSaat diaktifkan, Bot akan menghapus perintah yang dieksekusi (/play, /pause, /shuffle, /stop, dll.) segera.\n\nBot akan memerlukan hak admin hapus pesan agar ini berfungsi dengan baik."
+setting_15 : "Gagal menyelesaikan peer, Pastikan Anda telah menambahkan bot di saluran Anda dan mempromosikannya sebagai admin.\n\nCoba atur /channelplay lagi.."
+setting_16 : "⁉️ Apa ini?\n\nSaat diaktifkan, Bot akan menyarankan Anda..."
+
+# Setting Callbacks
+set_cb_1 : "🎵 Mendapatkan panel kualitas audio..."
+set_cb_2 : "📺 Mendapatkan panel kualitas video..."
+set_cb_3 : "🔒 Mendapatkan panel pengguna otorisasi..."
+set_cb_4 : "🎮 Mendapatkan panel mode putar..."
+set_cb_5 : "🧹 Mendapatkan panel mode bersih..."
+set_cb_6 : "⚙️ Menyiapkan perubahan."
+set_cb_7 : "🔄 Mendapatkan daftar pengguna otorisasi.. harap tunggu."
+set_cb_8 : "🔙 Kembali.."
+
+ustats_1 : "🚫 Tidak ada statistik pengguna yang ditemukan."
+ustats_2 : "🎶 Anda telah memutar **{0}** trek hingga sekarang dengan jumlah total **{1}** kali.\n\nTeratas **{2}** yang Anda putar:\n\n"
+
+# Global Stats
+gstats_1 : "📊 Mendapatkan statistik global, ini mungkin membutuhkan waktu..."
+gstats_2 : "🚫 Tidak ada statistik global yang ditemukan."
+gstats_3 : "📊 Mendapatkan 10 teratas global {0} dari bot, ini mungkin membutuhkan waktu..."
+gstats_4 : "**Total kueri pada bot:** {0}\n\n{1} telah memutar **{2}** trek hingga sekarang dengan jumlah total **{3}** kali.\n\n**{4} trek teratas:**\n"
+gstats_5 : "**{0} obrolan teratas dari {1}:**\n\n"
+gstats_6 : "**{0} pengguna teratas dari {1}:**\n\n"
+gstats_7 : "🎶 Grup obrolan ini telah memutar **{0}** trek hingga sekarang dengan jumlah total **{1}** kali.\n\n{2} teratas yang diputar oleh grup obrolan ini:\n\n"
+gstats_8 : "📊 Mendapatkan statistik dan informasi umum bot.. ini mungkin membutuhkan waktu..."
+gstats_9 : "**10 statistik teratas global dari bot**\n\nPilih tombol dari bawah untuk statistik global mana yang ingin Anda periksa dari server bot."
+gstats_10 : "**Statistik global dari {0}**\n\nPilih tombol dari bawah untuk statistik global mana yang ingin Anda periksa dari server bot."
+gstats_11 : "**Statistik umum dari {0}**\nPilih tombol dari bawah untuk statistik global mana yang ingin Anda periksa dari server bot.\n\nGunakan /gstats untuk memeriksa trek, obrolan, pengguna teratas, dan banyak hal lainnya."
+
+# Play 
+# Play Callback Messages
+playcb_1: "🚫 Ini bukan untuk Anda! Cari milik Anda sendiri."
+playcb_2: "🔄 Mendapatkan hasil berikutnya..."
+
+# Channel Play Messages
+cplay_1: "🎶 Anda dapat memutar musik di saluran dari obrolan ini [{0}] ke saluran mana pun atau saluran tertaut obrolan Anda.\n\n**Untuk saluran tertaut:**\n/{1} tertaut\n\n**Untuk saluran lain mana pun:**\n/{1} [ID saluran]"
+cplay_2: "🚫 Obrolan ini tidak memiliki saluran tertaut."
+cplay_3: "✅ Saluran didefinisikan ke {0}\n\nID Saluran: {1}"
+cplay_4: "❌ Gagal mendapatkan saluran.\n\nPastikan Anda telah menambahkan bot di saluran Anda dan mempromosikannya sebagai admin.\nUbah saluran melalui /channelplay atau nonaktifkan mode putar saluran melalui /playmode."
+cplay_5: "🚫 Hanya saluran yang didukung."
+cplay_6: "🔑 Anda harus menjadi **pemilik** saluran [{0}] untuk menghubungkannya dengan grup ini.\n**Pemilik Saluran:** @{1}\n\nAtau, Anda dapat menautkan grup Anda ke saluran itu dan kemudian mencoba menghubungkan dengan `/channelplay tertaut`."
+
+# Play Messages
+play_1: "🔄 **Memproses...**"
+play_2: "📺 **Mode putar saluran**\nMemproses kueri... harap tunggu!\n\n**Saluran tertaut:** {0}"
+play_3: "❌ Gagal memproses kueri!"
+play_4: "🔒 **Hanya admin yang dapat memutar**\nHanya admin dan pengguna otorisasi yang dapat memutar musik di grup ini.\n\nUbah mode melalui /playmode dan jika Anda sudah menjadi admin, muat ulang admincache melalui /admincache atau /reload."
+play_5: "❌ Gagal memproses file audio.\n\nUkuran file audio harus kurang dari 100 MB."
+play_6: "⏳ **Batas durasi terlampaui**\n\n**Durasi yang diizinkan:** {0} menit\n**Durasi yang diterima:** {1} menit"
+play_7: "🚫 Maaf! Bot hanya mengizinkan sejumlah panggilan video terbatas karena masalah kelebihan beban CPU. Banyak obrolan lain yang menggunakan panggilan video sekarang. Coba beralih ke audio atau coba lagi nanti."
+play_8: "❌ Bukan ekstensi file video yang valid!\n\n**Format yang didukung:** {0}"
+play_9: "❌ Ukuran file video harus kurang dari 1 GB."
+play_10: "📋 **Fitur daftar putar YouTube**\n\nPilih mode di mana Anda ingin memutar seluruh daftar putar YouTube."
+play_11: "**Judul:** {0}\n\n🕕**Durasi:** {1} menit"
+play_12: "🎵 **Daftar putar Spotify**\n\nDiminta oleh: {0}"
+play_13: "🍏 **Daftar putar Apple**\n\nDiminta oleh: {0}"
+play_14: "❌ **Tidak dapat memverifikasi URL.**\nBot bertanya-tanya apakah URL ini milik salah satu platform berikut: YouTube, Apple Music, Spotify, Resso, dan SoundCloud.\n\nAnda dapat menggunakan /stream untuk m3u8 atau tautan jarak jauh."
+play_15: "🔴 **Aliran langsung terdeteksi**\n\nSistem telah mendeteksi tautan trek Anda sebagai aliran langsung. Ingin memutar aliran langsung?"
+play_16: "❌ Gagal mengambil detail trek; mungkin trek itu dibatasi usia di YouTube. Coba putar yang lain."
+play_17: "🚫 Tidak dapat memutar jenis kueri Spotify ini!\n\nSaya hanya dapat memutar trek, album, artis, dan daftar putar Spotify."
+play_18: "🔊 **Tidak ada obrolan suara aktif**\n\nUntuk menggunakan pemutaran paksa, harus ada obrolan suara aktif."
+play_19: "Saya tidak berpikir bahwa itu adalah URL yang dapat dialirkan. Jika Anda yakin bahwa itu adalah URL yang dapat dialirkan, silakan gunakan /stream <url>."
+
