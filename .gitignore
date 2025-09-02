@@ -8,6 +8,7 @@ venv/
 raw_files/
 cache/
 downloads/
+config/cookies/*.txt
 __pycache__/
 *.session-journal
 tempdb/
