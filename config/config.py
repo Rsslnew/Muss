@@ -217,7 +217,8 @@ STRING_SESSIONS = parse_list(
 
 # DONT TOUCH or EDIT codes after this line
 BANNED_USERS = _flt.user()
-YTDOWNLOADER = 1
+# Pakai helper is_bool yang sudah kamu definisikan di atas
+YTDOWNLOADER = is_bool(getenv("YTDOWNLOADER", "true"))
 LOG = 2
 LOG_FILE_NAME = "logs.txt"
 adminlist = {}
