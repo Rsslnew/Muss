@@ -13,7 +13,7 @@ from config import MONGO_DB_URI, BANNED_USERS
 # =========================
 # Konfigurasi
 # =========================
-DB_NAME = "yukki"
+DB_NAME = "AcXMusic"
 COL_CHATS = "sangmata_chats"
 COL_USERS = "sangmata_users"
 
