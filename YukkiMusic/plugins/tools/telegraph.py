@@ -11,7 +11,18 @@ from pyrogram.types import InlineKeyboardButton, InlineKeyboardMarkup, Message
 
 from YukkiMusic import app
 
-MAX_SIZE = 5 * 1024 * 1024  # 5 MB hard limit by Telegraph
+MAX_SIZE = 5 * 1024 * 1024  # 5 MB limit telegraph
+UA_HEADERS = {
+    "User-Agent": (
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+        "AppleWebKit/537.36 (KHTML, like Gecko) "
+        "Chrome/118.0 Safari/537.36"
+    ),
+    "Referer": "https://telegra.ph/",
+}
+
+ALLOWED_IMG_EXT = (".jpg", ".jpeg", ".png", ".gif")
+ALLOWED_VIDEO_EXT = (".mp4",)
 
 
 def _guess_mime(path: str) -> str:
@@ -21,24 +32,33 @@ def _guess_mime(path: str) -> str:
 
 def _ensure_image_ok(path: str) -> str:
     """
-    Pastikan gambar bisa diupload ke Telegraph:
-    - convert ke JPEG bila format aneh
-    - kompres agar <= 5 MB
+    Buka gambar, buang EXIF, convert ke JPEG, resize & kompres sampai <=5MB.
+    Kalau bukan gambar yang bisa dibuka PIL, kembalikan path asli.
     """
     try:
         img = Image.open(path)
     except UnidentifiedImageError:
-        return path  # bukan image yang bisa dibuka PIL, kirim apa adanya
+        return path
 
+    # Buang alpha & EXIF
     if img.mode not in ("RGB", "L"):
         img = img.convert("RGB")
+    if hasattr(img, "getexif"):
+        try:
+            img.info.pop("exif", None)
+        except Exception:
+            pass
 
-    out_path = path
-    if not path.lower().endswith((".jpg", ".jpeg", ".png")):
-        out_path = str(Path(path).with_suffix(".jpg"))
+    # Downscale bila terlalu besar supaya kompresi efektif
+    max_w = 2000
+    max_h = 2000
+    w, h = img.size
+    if w > max_w or h > max_h:
+        img.thumbnail((max_w, max_h))
 
+    out_path = str(Path(path).with_suffix(".jpg"))
     quality = 90
-    for _ in range(8):
+    for _ in range(10):
         buf = io.BytesIO()
         img.save(buf, format="JPEG", quality=quality, optimize=True)
         data = buf.getvalue()
@@ -46,24 +66,21 @@ def _ensure_image_ok(path: str) -> str:
             with open(out_path, "wb") as f:
                 f.write(data)
             break
-        quality -= 10
-
+        quality -= 8
     return out_path
 
 
 def _upload_raw(endpoint: str, file_path: str) -> str:
-    """
-    Upload langsung via HTTP. Return path '/file/...'
-    Raise RuntimeError bila gagal.
-    """
     with open(file_path, "rb") as f:
-        files = {"file": (os.path.basename(file_path), f, _guess_mime(file_path))}
-        r = requests.post(endpoint, files=files, timeout=30)
-    # Telegraph balas list JSON: [{"src": "/file/..."}] atau ["/file/..."]
+        files = {
+            "file": (os.path.basename(file_path), f, _guess_mime(file_path)),
+        }
+        r = requests.post(endpoint, files=files, headers=UA_HEADERS, timeout=60)
+    # Respons telegraph biasanya list: [{"src": "/file/..."}] atau ["/file/..."]
     try:
         data = r.json()
-    except Exception as e:
-        raise RuntimeError(f"{endpoint} -> non-JSON: {r.status_code} {r.text}") from e
+    except Exception:
+        raise RuntimeError(f"{endpoint} -> non-JSON {r.status_code}: {r.text[:200]}")
 
     if r.status_code != 200:
         raise RuntimeError(f"{endpoint} HTTP {r.status_code}: {data}")
@@ -81,10 +98,10 @@ def _upload_raw(endpoint: str, file_path: str) -> str:
 
 
 def _upload_telegraph(file_path: str) -> str:
-    # coba telegra.ph lalu fallback ke graph.org
     try:
         return _upload_raw("https://telegra.ph/upload", file_path)
     except Exception as e1:
+        # fallback ke graph.org
         try:
             return _upload_raw("https://graph.org/upload", file_path)
         except Exception as e2:
@@ -95,74 +112,72 @@ def _upload_telegraph(file_path: str) -> str:
 async def telegraph_cmd(_, message: Message):
     if not message.reply_to_message:
         return await message.reply_text(
-            "Balas perintah ini ke foto / GIF / video MP4 (≤ 5 MB) atau dokumen gambar."
+            "Balas perintah ini ke foto/GIF/video MP4 (≤ 5 MB) atau dokumen gambar."
         )
 
-    note = await message.reply_text("📥 Mengunduh…")
+    status = await message.reply_text("📥 Mengunduh…")
     local_path = None
-    temp_path = None
-
+    work_path = None
     try:
         local_path = await message.reply_to_message.download()
         if not local_path:
-            return await note.edit_text("❌ Gagal mengunduh media dari Telegram.")
+            return await status.edit_text("❌ Tidak bisa mengunduh media dari Telegram.")
 
-        # Deteksi jenis
+        # Deteksi tipe file
         mime = getattr(message.reply_to_message, "mime_type", "") or ""
+        name = os.path.basename(local_path).lower()
         is_image = (
             message.reply_to_message.photo
             or mime.startswith("image/")
-            or local_path.lower().endswith((".jpg", ".jpeg", ".png", ".webp", ".heic"))
+            or name.endswith(ALLOWED_IMG_EXT)
         )
         is_video = (
             message.reply_to_message.video
             or mime == "video/mp4"
-            or local_path.lower().endswith(".mp4")
+            or name.endswith(ALLOWED_VIDEO_EXT)
         )
 
-        # Telegraph hanya terima image dan mp4 kecil.
         if not (is_image or is_video):
-            return await note.edit_text("❌ Tipe file tidak didukung oleh telegra.ph.")
+            return await status.edit_text(
+                "❌ Tipe file tidak didukung.\n"
+                "Telegraph hanya menerima: JPG/PNG/GIF/MP4."
+            )
 
-        # Jika image → kompres/convert agar <= 5MB
+        # Siapkan file yang akan diupload
         path_to_send = local_path
         if is_image:
-            temp_path = _ensure_image_ok(local_path)
-            path_to_send = temp_path
+            # pastikan jadi JPEG kecil tanpa EXIF
+            path_to_send = work_path = _ensure_image_ok(local_path)
 
-        # Cek ukuran
         if os.path.getsize(path_to_send) > MAX_SIZE:
-            return await note.edit_text("❌ File masih lebih dari 5 MB. Perkecil dulu.")
+            return await status.edit_text("❌ File > 5 MB. Perkecil dulu ya.")
 
-        await note.edit_text("📤 Mengunggah…")
+        await status.edit_text("📤 Mengunggah…")
         src = _upload_telegraph(path_to_send)
         url = f"https://telegra.ph{src}"
 
-        await note.edit_text(
+        await status.edit_text(
             f"✅ Berhasil!\n{url}",
-            reply_markup=InlineKeyboardMarkup(
-                [[InlineKeyboardButton("Buka", url=url)]]
-            ),
+            reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton("Buka", url=url)]]),
             disable_web_page_preview=False,
         )
-
     except Exception as e:
-        await note.edit_text(f"❌ Gagal upload.\n\n{e}")
+        # Tampilkan error jelas (termasuk endpoint & status)
+        await status.edit_text(f"❌ Gagal upload.\n\n{e}")
     finally:
-        # bersihkan file lokal (download & hasil kompres)
+        # Bersihkan file lokal
         try:
             if local_path and os.path.exists(local_path):
                 os.remove(local_path)
-            if temp_path and temp_path != local_path and os.path.exists(temp_path):
-                os.remove(temp_path)
+            if work_path and work_path != local_path and os.path.exists(work_path):
+                os.remove(work_path)
         except Exception:
             pass
 
 
-# Help (agar muncul di /help jika sistem help kamu memuat __MODULE__/__HELP__)
 __MODULE__ = "Telegraph"
 __HELP__ = """
-Balas ke foto/GIF/video MP4 (≤5MB) dengan:
+Balas ke foto/GIF/video MP4 (≤5 MB) dengan salah satu:
 /tgm, /tgt, /telegraph, /tl
-→ Bot mengunggah ke telegra.ph dan memberi tautan.
+→ Bot unggah ke telegra.ph dan kirim link.
 """
