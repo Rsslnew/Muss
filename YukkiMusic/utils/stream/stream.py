@@ -38,35 +38,32 @@ async def stream(
 ):
     if not result:
         return
-
     if video:
         if not await is_video_allowed(chat_id):
             raise AssistantErr(_["play_7"])
-
     if forceplay:
         await Yukki.force_stop_stream(chat_id)
 
-    # =================
-    # PLAYLIST (YouTube)
-    # =================
     if streamtype == "playlist":
         msg = f"{_['playlist_16']}\n\n"
         count = 0
-        last_position = None
         for search in result:
             if int(count) == config.PLAYLIST_FETCH_LIMIT:
                 continue
             try:
-                title, duration_min, duration_sec, thumbnail, vidid = await youtube.details(
-                    search, False if spotify else True
-                )
+                (
+                    title,
+                    duration_min,
+                    duration_sec,
+                    thumbnail,
+                    vidid,
+                ) = await youtube.details(search, False if spotify else True)
             except Exception:
                 continue
             if str(duration_min) == "None":
                 continue
             if duration_sec > config.DURATION_LIMIT:
                 continue
-
             if await is_active_chat(chat_id):
                 await put_queue(
                     chat_id,
@@ -80,7 +77,6 @@ async def stream(
                     "video" if video else "audio",
                 )
                 position = len(db.get(chat_id)) - 1
-                last_position = position
                 count += 1
                 msg += f"{count}- {title[:70]}\n"
                 msg += f"{_['playlist_17']} {position}\n\n"
@@ -94,6 +90,7 @@ async def stream(
                     )
                 except Exception:
                     raise AssistantErr(_["play_16"])
+
                 await Yukki.join_call(
                     chat_id, original_chat_id, file_path, video=status, image=thumbnail
                 )
@@ -109,7 +106,6 @@ async def stream(
                     "video" if video else "audio",
                     forceplay=forceplay,
                 )
-                last_position = len(db.get(chat_id)) - 1
                 img = await gen_thumb(vidid)
                 button = stream_markup(_, vidid, chat_id)
                 run = await app.send_photo(
@@ -130,8 +126,8 @@ async def stream(
             return
         else:
             link = await Yukkibin(msg)
-            preview_lines = msg.count("\n")
-            if preview_lines >= 17:
+            lines = msg.count("\n")
+            if lines >= 17:
                 car = os.linesep.join(msg.split(os.linesep)[:17])
             else:
                 car = msg
@@ -140,13 +136,10 @@ async def stream(
             return await app.send_photo(
                 original_chat_id,
                 photo=img,
-                caption=_["playlist_18"].format(link, last_position if last_position is not None else 0),
+                caption=_["playlist_18"].format(link, position),
                 reply_markup=upl,
             )
 
-    # ==========
-    # YOUTUBE
-    # ==========
     elif streamtype == "youtube":
         link = result["link"]
         vidid = result["vidid"]
@@ -157,10 +150,8 @@ async def stream(
         flink = None
         try:
             if youtube.use_fallback:
-                # gunakan URL / vidid jelas, bukan title[:12]
-                url_or_id = link or f"https://www.youtube.com/watch?v={vidid}"
                 file_path, _data, status = await fallback.download(
-                    url_or_id, video=status
+                    title[:12], video=status
                 )
                 direct = None
                 title = _data.get("title", title)
@@ -175,9 +166,8 @@ async def stream(
                     flink = f"https://t.me/{app.username}?start=info_{vidid}"
                 except Exception:
                     youtube.use_fallback = True
-                    url_or_id = link or f"https://www.youtube.com/watch?v={vidid}"
                     file_path, _data, status = await fallback.download(
-                        url_or_id, video=status
+                        title[:12], video=status
                     )
                     direct = None
                     title = _data.get("title", title)
@@ -187,6 +177,11 @@ async def stream(
         except Exception:
             traceback.print_exc()
             raise AssistantErr(_["play_16"])
+
+        # --- Tambahan penting: jika minta video tapi file audio-only, turunkan ke audio (nanti join_call pakai image+audio) ---
+        AUDIO_EXTS = (".mp3", ".m4a", ".aac", ".opus", ".ogg", ".oga", ".wav", ".flac")
+        if video and isinstance(file_path, str) and file_path.lower().endswith(AUDIO_EXTS):
+            status = None  # biar join_call otomatis pilih jalur image+audio (video statis) jika tersedia
 
         if await is_active_chat(chat_id):
             await put_queue(
@@ -235,7 +230,7 @@ async def stream(
                 photo=img,
                 caption=_["stream_1"].format(
                     title[:27],
-                    flink or link,
+                    flink,
                     duration_min,
                     user_name,
                 ),
@@ -244,9 +239,6 @@ async def stream(
             db[chat_id][0]["mystic"] = run
             db[chat_id][0]["markup"] = "stream"
 
-    # ==========
-    # SAAVN
-    # ==========
     elif "saavn" in streamtype:
         if streamtype == "saavn_track":
             if result["duration_sec"] == 0:
@@ -300,7 +292,7 @@ async def stream(
                     original_chat_id,
                     photo=thumb,
                     caption=_["stream_1"].format(
-                        title, link, duration_min, user_name
+                        title, config.SUPPORT_GROUP, duration_min, user_name
                     ),
                     reply_markup=InlineKeyboardMarkup(button),
                 )
@@ -310,15 +302,15 @@ async def stream(
         elif streamtype == "saavn_playlist":
             msg = f"{_['playlist_16']}\n\n"
             count = 0
-            last_position = None
             for search in result:
                 if search["duration_sec"] == 0:
                     continue
                 title = search["title"]
                 duration_min = search["duration_min"]
+                duration_sec = search["duration_sec"]
                 link = search["url"]
                 thumb = search["thumb"]
-                file_path, _ok = await saavn.download(link)
+                file_path, n = await saavn.download(link)
                 if await is_active_chat(chat_id):
                     await put_queue(
                         chat_id,
@@ -333,10 +325,10 @@ async def stream(
                         url=link,
                     )
                     position = len(db.get(chat_id)) - 1
-                    last_position = position
                     count += 1
                     msg += f"{count}- {title[:70]}\n"
                     msg += f"{_['playlist_17']} {position}\n\n"
+
                 else:
                     if not forceplay:
                         db[chat_id] = []
@@ -356,7 +348,6 @@ async def stream(
                         forceplay=forceplay,
                         url=link,
                     )
-                    last_position = len(db.get(chat_id)) - 1
                     button = telegram_markup(_, chat_id)
                     run = await app.send_photo(
                         original_chat_id,
@@ -368,13 +359,12 @@ async def stream(
                     )
                     db[chat_id][0]["mystic"] = run
                     db[chat_id][0]["markup"] = "tg"
-
             if count == 0:
                 return
             else:
                 link = await Yukkibin(msg)
-                preview_lines = msg.count("\n")
-                if preview_lines >= 17:
+                lines = msg.count("\n")
+                if lines >= 17:
                     car = os.linesep.join(msg.split(os.linesep)[:17])
                 else:
                     car = msg
@@ -383,13 +373,10 @@ async def stream(
                 return await app.send_photo(
                     original_chat_id,
                     photo=img,
-                    caption=_["playlist_18"].format(link, last_position if last_position is not None else 0),
+                    caption=_["playlist_18"].format(link, position),
                     reply_markup=upl,
                 )
 
-    # ==========
-    # SOUNDCLOUD
-    # ==========
     elif streamtype == "soundcloud":
         file_path = result["filepath"]
         title = result["title"]
@@ -439,9 +426,6 @@ async def stream(
             db[chat_id][0]["mystic"] = run
             db[chat_id][0]["markup"] = "tg"
 
-    # ==========
-    # TELEGRAM
-    # ==========
     elif streamtype == "telegram":
         file_path = result["path"]
         link = result["link"]
@@ -493,9 +477,6 @@ async def stream(
             db[chat_id][0]["mystic"] = run
             db[chat_id][0]["markup"] = "tg"
 
-    # ==========
-    # LIVE (YouTube)
-    # ==========
     elif streamtype == "live":
         link = result["link"]
         vidid = result["vidid"]
@@ -561,9 +542,6 @@ async def stream(
             db[chat_id][0]["mystic"] = run
             db[chat_id][0]["markup"] = "tg"
 
-    # ==========
-    # INDEX / M3U8
-    # ==========
     elif streamtype == "index":
         link = result
         title = "Index or M3u8 Link"
