@@ -416,9 +416,6 @@ broad_5: "**Penggunaan**:\n/broadcast [PESAN] atau [Balas ke Pesan]"
 broad_6: "❗ Harap berikan beberapa teks untuk disiarkan."
 broad_7: "**📬 Pesan disiarkan ke {0} pengguna dengan {1} pin dari bot.**"
 
-Tentu, berikut terjemahan string yang Anda berikan ke dalam Bahasa Indonesia:
- 
-plaintext  
 # Heroku
 heroku_1: "🔑 Harap pastikan **Kunci API Heroku** Anda, **Nama Aplikasi** Anda dikonfigurasi dengan benar di Heroku."
 heroku_2: "📜 Anda hanya bisa mendapatkan log aplikasi Heroku."
