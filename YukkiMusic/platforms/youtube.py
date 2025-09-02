@@ -1,7 +1,7 @@
 import asyncio
 import os
 import re
-from typing import Tuple, Dict, Any, Optional, List
+from typing import Tuple, Optional
 
 from async_lru import alru_cache
 from py_yt import VideosSearch
@@ -10,333 +10,252 @@ from pyrogram.types import Message
 from yt_dlp import YoutubeDL
 
 import config
-from config import cookies
-from YukkiMusic.utils.database import is_on_off
+from config import cookies  # fungsi pengambil path cookies.txt jika ada
 from YukkiMusic.utils.decorators import asyncify
 from YukkiMusic.utils.formatters import seconds_to_min, time_to_seconds
 
+
+# penanda state internal (mis. cookies mati)
 NOTHING = {"cookies_dead": None}
 
-# ---------- Utils ----------
 
-def _safe_get(d: Dict[str, Any], key: str, default=None):
+async def shell_cmd(cmd: str) -> str:
+    proc = await asyncio.create_subprocess_shell(
+        cmd, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE
+    )
+    out, err = await proc.communicate()
+    # yt-dlp kadang tulis “unavailable videos are hidden” ke stderr → bukan fatal
+    if err and "unavailable videos are hidden" not in err.decode("utf-8").lower():
+        return err.decode("utf-8")
+    return out.decode("utf-8")
+
+
+def _safe_get(d: dict, key: str, default=None):
     try:
-        return d.get(key, default)
+        v = d.get(key, default)
+        return default if v in (None, "", []) else v
     except Exception:
         return default
 
 
-async def _shell_cmd(cmd: List[str]) -> Tuple[str, str]:
-    proc = await asyncio.create_subprocess_exec(
-        *cmd, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE
-    )
-    out_b, err_b = await proc.communicate()
-    out = (out_b or b"").decode("utf-8", "ignore")
-    err = (err_b or b"").decode("utf-8", "ignore")
-    # yt-dlp kadang taruh warning “unavailable videos are hidden” di stderr → kita tidak anggap error fatal
-    if "unavailable videos are hidden" in err.lower():
-        return out, ""
-    return out, err
+def _cookiefile_or_none() -> Optional[str]:
+    """Ambil path cookies dari config; kembalikan None jika tidak ada/invalid."""
+    try:
+        path = cookies()
+        if path and os.path.exists(path):
+            return path
+    except Exception:
+        pass
+    return None
 
 
 class YouTube:
     def __init__(self):
         self.base = "https://www.youtube.com/watch?v="
         self.regex = r"(?:youtube\.com|youtu\.be)"
-        self.status = "https://www.youtube.com/oembed?url="
         self.listbase = "https://youtube.com/playlist?list="
         self.reg = re.compile(r"\x1B(?:[@-Z\\-_]|\[[0-?]*[ -/]*[@-~])")
 
+    # ====== util ======
+    @staticmethod
+    def _clean_link(link: str) -> str:
+        if not link:
+            return link
+        link = link.strip()
+        if "&" in link:
+            link = link.split("&", 1)[0]
+        # normalisasi youtu.be
+        m = re.match(r"https?://youtu\.be/([^?&#]+)", link)
+        if m:
+            link = f"https://www.youtube.com/watch?v={m.group(1)}"
+        return link
+
     async def exists(self, link: str, videoid: bool | str = None) -> bool:
         if videoid:
-            link = self.base + link
-        return bool(re.search(self.regex, link))
+            link = self.base + str(link)
+        return bool(re.search(self.regex, link or ""))
 
+    # toggle fallback (akan dipakai oleh stream layer)
     @property
     def use_fallback(self) -> bool:
         return NOTHING["cookies_dead"] is True
 
     @use_fallback.setter
-    def use_fallback(self, value: bool):
-        # boleh di-set kapan pun; kalau mau “sekali set True, selalu True”, tinggal hapus if ini
-        NOTHING["cookies_dead"] = bool(value)
+    def use_fallback(self, val: bool):
+        # sekali set ke True sudah cukup
+        NOTHING["cookies_dead"] = True if val else NOTHING["cookies_dead"]
 
-    # --------- Ekstraksi URL dari pesan ----------
+    # ====== extractor ringan (py_yt) ======
     @asyncify
     def url(self, message_1: Message) -> Optional[str]:
-        messages = [message_1]
-        if message_1.reply_to_message:
-            messages.append(message_1.reply_to_message)
-
-        for message in messages:
-            # TEXT_LINK (url tertanam)
-            if message.caption_entities:
-                for entity in message.caption_entities:
-                    if entity.type == MessageEntityType.TEXT_LINK and entity.url:
-                        return entity.url
-
-            # URL mentah
-            if message.entities:
-                text = message.text or message.caption or ""
-                for entity in message.entities:
-                    if entity.type == MessageEntityType.URL:
-                        off, length = entity.offset, entity.length
-                        try:
-                            return text[off : off + length]
-                        except Exception:
-                            continue
+        """Ambil URL dari message / reply (entity URL atau TEXT_LINK)."""
+        for m in (message_1, getattr(message_1, "reply_to_message", None)):
+            if not m:
+                continue
+            # TEXT_LINK (caption)
+            if m.caption_entities:
+                for ent in m.caption_entities:
+                    if ent.type == MessageEntityType.TEXT_LINK and ent.url:
+                        return ent.url
+            # URL entity
+            text = m.text or m.caption or ""
+            if not m.entities:
+                continue
+            for ent in m.entities:
+                if ent.type == MessageEntityType.URL:
+                    return text[ent.offset : ent.offset + ent.length]
         return None
-
-    # --------- Metadata via py_yt ----------
-    def _clean_link(self, link: str) -> str:
-        if "&" in link:
-            link = link.split("&")[0]
-        return link
-
-    async def _pyyt_first(self, link: str) -> Optional[Dict[str, Any]]:
-        # kadang py_yt error → bungkus aman
-        try:
-            results = VideosSearch(link, limit=1)
-            batch = await results.next()
-            arr = batch.get("result") or []
-            return arr[0] if arr else None
-        except Exception:
-            return None
 
     @alru_cache(maxsize=None)
     async def details(self, link: str, videoid: bool | str = None):
         if videoid:
-            link = self.base + link
+            link = self.base + str(link)
         link = self._clean_link(link)
-
-        r0 = await self._pyyt_first(link)
-        if not r0:
-            # fallback minimal agar caller tidak crash
-            title = "Unknown Title"
-            duration_min = None
-            duration_sec = 0
-            thumbnail = "https://i.ytimg.com/img/no_thumbnail.jpg"
-            vidid = link.replace(self.base, "")
-            return title, duration_min, duration_sec, thumbnail, vidid
-
-        title = _safe_get(r0, "title", "Unknown Title")
-        duration_min = _safe_get(r0, "duration")
-        thumbnail = _safe_get(r0, "thumbnails", [{}])[0].get("url", "").split("?")[0]
-        vidid = _safe_get(r0, "id", link.replace(self.base, ""))
-
-        if duration_min is None:
-            duration_sec = 0
-        else:
-            try:
-                duration_sec = int(time_to_seconds(duration_min))
-            except Exception:
-                duration_sec = 0
-                duration_min = None
-
-        if not thumbnail:
-            thumbnail = "https://i.ytimg.com/img/no_thumbnail.jpg"
-
+        res = VideosSearch(link, limit=1)
+        batch = await res.next()
+        result = (batch or {}).get("result") or []
+        if not result:
+            # default jika gagal
+            return "Unknown", None, 0, "https://i.ytimg.com/img/no_thumbnail.jpg", "unknown"
+        row = result[0]
+        title = _safe_get(row, "title", "Unknown")
+        duration_min = _safe_get(row, "duration", None)
+        thumbnail = _safe_get(row, "thumbnails", [{"url": ""}])[0].get("url", "")
+        thumbnail = thumbnail.split("?")[0] if thumbnail else "https://i.ytimg.com/img/no_thumbnail.jpg"
+        vidid = _safe_get(row, "id", "unknown")
+        duration_sec = 0 if duration_min in (None, "None") else int(time_to_seconds(duration_min))
         return title, duration_min, duration_sec, thumbnail, vidid
 
     @alru_cache(maxsize=None)
-    async def title(self, link: str, videoid: bool | str = None) -> str:
-        if videoid:
-            link = self.base + link
-        link = self._clean_link(link)
-        r0 = await self._pyyt_first(link)
-        return _safe_get(r0 or {}, "title", "Unknown Title")
+    async def title(self, link: str, videoid: bool | str = None):
+        t, *_ = await self.details(link, videoid)
+        return t
 
     @alru_cache(maxsize=None)
-    async def duration(self, link: str, videoid: bool | str = None) -> Optional[str]:
-        if videoid:
-            link = self.base + link
-        link = self._clean_link(link)
-        r0 = await self._pyyt_first(link)
-        return _safe_get(r0 or {}, "duration")
+    async def duration(self, link: str, videoid: bool | str = None):
+        _, d, *_ = await self.details(link, videoid)
+        return d
 
     @alru_cache(maxsize=None)
-    async def thumbnail(self, link: str, videoid: bool | str = None) -> str:
-        if videoid:
-            link = self.base + link
-        link = self._clean_link(link)
-        r0 = await self._pyyt_first(link)
-        if not r0:
-            return "https://i.ytimg.com/img/no_thumbnail.jpg"
-        thumb = _safe_get(r0, "thumbnails", [{}])[0].get("url", "")
-        return (thumb.split("?")[0]) if thumb else "https://i.ytimg.com/img/no_thumbnail.jpg"
+    async def thumbnail(self, link: str, videoid: bool | str = None):
+        *_, thumb, __ = await self.details(link, videoid)
+        return thumb
 
-    # --------- LIVE direct URL (HLS) ----------
-    async def video(self, link: str, videoid: bool | str = None) -> Tuple[int, str]:
-        """
-        Untuk LIVE: ambil URL HLS (m3u8) 720p kalau ada.
-        Mengembalikan (1, url) kalau sukses, (0, err) kalau gagal.
-        """
-        if videoid:
-            link = self.base + link
-        link = self._clean_link(link)
-
-        cmd = [
-            "yt-dlp",
-            "--cookies",
-            cookies(),
-            "-g",
-            "-f",
-            # untuk LIVE, best biasanya HLS; batasi 720p
-            "best[protocol*=m3u8][height<=?720]/best[height<=?720][width<=?1280]",
-            link,
-        ]
-        out, err = await _shell_cmd(cmd)
-        if out.strip():
-            lines = [l.strip() for l in out.splitlines() if l.strip()]
-            # pilih m3u8 kalau ada
-            for l in lines:
-                if ".m3u8" in l:
-                    return 1, l
-            # kalau tidak ada, ambil baris terakhir (paling sering video track usable)
-            return 1, lines[-1]
-        return 0, (err or "Failed to get live url")
-
-    # --------- PLAYLIST (ambil ID flat) ----------
+    # ====== playlist ======
     @alru_cache(maxsize=None)
-    async def playlist(self, link: str, limit: int, videoid: bool | str = None) -> list:
+    async def playlist(self, link: str, limit: int, videoid: bool | str = None):
         if videoid:
-            link = self.listbase + link
+            link = self.listbase + str(link)
         link = self._clean_link(link)
-
-        cmd = [
-            "yt-dlp",
-            "-i",
-            "--compat-options",
-            "no-youtube-unavailable-videos",
-            "--get-id",
-            "--flat-playlist",
-            "--playlist-end",
-            str(limit),
-            "--skip-download",
-            link,
-        ]
-        out, _ = await _shell_cmd(cmd)
+        cmd = (
+            "yt-dlp -i --compat-options no-youtube-unavailable-videos "
+            f'--get-id --flat-playlist --playlist-end {int(limit)} --skip-download "{link}" 2>/dev/null'
+        )
+        out = await shell_cmd(cmd)
         try:
-            result = [key for key in out.splitlines() if key.strip()]
+            return [x for x in out.splitlines() if x.strip()]
         except Exception:
-            result = []
-        return result
+            return []
 
-    # --------- TRACK (single) ----------
+    # ====== track (hasil tunggal) ======
     @alru_cache(maxsize=None)
     async def track(self, link: str, videoid: bool | str = None):
         if videoid:
-            link = self.base + link
+            link = self.base + str(link)
         link = self._clean_link(link)
-
         try:
-            r0 = await self._pyyt_first(link)
-            if r0:
-                title = _safe_get(r0, "title", "Unknown Title")
-                duration_min = _safe_get(r0, "duration")
-                vidid = _safe_get(r0, "id", link.replace(self.base, ""))
-                yturl = _safe_get(r0, "link", self.base + vidid)
-                thumb = _safe_get(r0, "thumbnails", [{}])[0].get("url", "").split("?")[0]
-                if not thumb:
-                    thumb = "https://i.ytimg.com/img/no_thumbnail.jpg"
-                return {
-                    "title": title,
-                    "link": yturl,
-                    "vidid": vidid,
-                    "duration_min": duration_min,
-                    "thumb": thumb,
-                }, vidid
+            res = VideosSearch(link, limit=1)
+            batch = await res.next()
+            row = (batch or {}).get("result") or []
+            if not row:
+                raise RuntimeError("No result")
+            row = row[0]
+            info = {
+                "title": _safe_get(row, "title", "Unknown"),
+                "link": _safe_get(row, "link", link),
+                "vidid": _safe_get(row, "id", "unknown"),
+                "duration_min": _safe_get(row, "duration", None),
+                "thumb": (_safe_get(row, "thumbnails", [{"url": ""}])[0].get("url", "").split("?")[0]),
+            }
+            return info, info["vidid"]
         except Exception:
-            pass
-        # fallback pakai yt-dlp search
-        return await self._track(link)
+            return await self._track(link)
 
     @asyncify
     def _track(self, q: str):
-        options = {
+        opts = {
             "format": "best",
             "noplaylist": True,
             "quiet": True,
             "extract_flat": "in_playlist",
-            "cookiefile": f"{cookies()}",
         }
-        with YoutubeDL(options) as ydl:
+        cookiefile = _cookiefile_or_none()
+        if cookiefile:
+            opts["cookiefile"] = cookiefile
+        with YoutubeDL(opts) as ydl:
             info_dict = ydl.extract_info(f"ytsearch: {q}", download=False)
             details = info_dict.get("entries")[0]
-            duration_min = (
-                seconds_to_min(details["duration"])
-                if details.get("duration", 0) != 0
-                else None
-            )
-            thumb = _safe_get(details, "thumbnails", [{}])[0].get("url", "")
-            if not thumb:
-                thumb = "https://i.ytimg.com/img/no_thumbnail.jpg"
             info = {
                 "title": details["title"],
                 "link": details["url"],
                 "vidid": details["id"],
-                "duration_min": duration_min,
-                "thumb": thumb,
+                "duration_min": (seconds_to_min(details["duration"]) if details["duration"] else None),
+                "thumb": details["thumbnails"][0]["url"],
             }
             return info, details["id"]
 
-    # --------- Format list ----------
+    # ====== formats (untuk /song kualitas) ======
     @alru_cache(maxsize=None)
     @asyncify
     def formats(self, link: str, videoid: bool | str = None):
         if videoid:
-            link = self.base + link
+            link = self.base + str(link)
         link = self._clean_link(link)
-
-        ytdl_opts = {
-            "quiet": True,
-            "cookiefile": f"{cookies()}",
-        }
-
-        ydl = YoutubeDL(ytdl_opts)
+        opts = {"quiet": True}
+        cookiefile = _cookiefile_or_none()
+        if cookiefile:
+            opts["cookiefile"] = cookiefile
+        ydl = YoutubeDL(opts)
         with ydl:
             formats_available = []
             r = ydl.extract_info(link, download=False)
-            for f in r.get("formats", []):
+            for fmt in r.get("formats", []):
                 try:
-                    str(f.get("format"))
+                    _ = str(fmt["format"])
                 except Exception:
                     continue
-                # hindari DASH murni (lebih ribet untuk direct)
-                if "dash" in str(f.get("format", "")).lower():
+                if "dash" in str(fmt.get("format", "")).lower():
                     continue
-                try:
-                    formats_available.append(
-                        {
-                            "format": f["format"],
-                            "filesize": f.get("filesize"),
-                            "format_id": f["format_id"],
-                            "ext": f["ext"],
-                            "format_note": f.get("format_note"),
-                            "yturl": link,
-                        }
-                    )
-                except KeyError:
+                need = ("format", "filesize", "format_id", "ext", "format_note")
+                if not all(k in fmt for k in need):
                     continue
+                formats_available.append(
+                    {
+                        "format": fmt["format"],
+                        "filesize": fmt["filesize"],
+                        "format_id": fmt["format_id"],
+                        "ext": fmt["ext"],
+                        "format_note": fmt["format_note"],
+                        "yturl": link,
+                    }
+                )
         return formats_available, link
 
-    # --------- Slider (10 hasil) ----------
+    # ====== slider (anti IndexError) ======
     @alru_cache(maxsize=None)
     async def slider(self, link: str, query_type: int, videoid: bool | str = None):
         if videoid:
-            link = self.base + link
+            link = self.base + str(link)
         link = self._clean_link(link)
-
-        # Ambil maksimal 10 hasil
         try:
             search = VideosSearch(link, limit=10)
             batch = await search.next()
-            result = batch.get("result") or []
+            result = (batch or {}).get("result") or []
         except Exception:
             result = []
 
-        # Jika kosong, buat placeholder supaya tidak IndexError
         if not result:
+            # placeholder agar tak IndexError
             result = [{
                 "title": "Tidak ada hasil ditemukan",
                 "duration": None,
@@ -344,7 +263,6 @@ class YouTube:
                 "thumbnails": [{"url": "https://i.ytimg.com/img/no_thumbnail.jpg"}],
             }]
 
-        # Pastikan query_type integer & dibungkus ke rentang hasil
         try:
             idx = int(query_type)
         except Exception:
@@ -353,16 +271,37 @@ class YouTube:
 
         row = result[idx]
         title = _safe_get(row, "title", "Unknown Title")
-        duration_min = _safe_get(row, "duration")
+        duration_min = _safe_get(row, "duration", None)
         vidid = _safe_get(row, "id", "unknown")
-
-        thumbs = _safe_get(row, "thumbnails", [{}])
+        thumbs = _safe_get(row, "thumbnails", [{"url": ""}])
         thumb_url = thumbs[0].get("url", "") if thumbs else ""
         thumbnail = thumb_url.split("?")[0] if thumb_url else "https://i.ytimg.com/img/no_thumbnail.jpg"
-
         return title, duration_min, thumbnail, vidid
 
-    # --------- Download (audio / video merged) ----------
+    # ====== direct video URL (kalau dipakai) ======
+    async def video(self, link: str, videoid: bool | str = None) -> Tuple[int, str]:
+        if videoid:
+            link = self.base + str(link)
+        link = self._clean_link(link)
+        cmd = ["yt-dlp"]
+        cookiefile = _cookiefile_or_none()
+        if cookiefile:
+            cmd += ["--cookies", cookiefile]
+        else:
+            # cookies tidak tersedia → sering 403, tandai fallback
+            self.use_fallback = True
+        cmd += ["-g", "-f", "best[height<=?720][width<=?1280]", link]
+
+        proc = await asyncio.create_subprocess_exec(
+            *cmd, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE
+        )
+        stdout, stderr = await proc.communicate()
+        if stdout:
+            return 1, stdout.decode().splitlines()[0]
+        self.use_fallback = True
+        return 0, (stderr.decode() or "yt-dlp failed")
+
+    # ====== unduh file (lebih stabil untuk VC) ======
     async def download(
         self,
         link: str,
@@ -375,8 +314,10 @@ class YouTube:
         title: bool | str = None,
     ):
         if videoid:
-            link = self.base + link
+            link = self.base + str(link)
         link = self._clean_link(link)
+
+        cookiefile = _cookiefile_or_none()
 
         @asyncify
         def audio_dl():
@@ -388,22 +329,22 @@ class YouTube:
                 "nocheckcertificate": True,
                 "quiet": True,
                 "no_warnings": True,
-                "cookiefile": f"{cookies()}",
                 "prefer_ffmpeg": True,
             }
-            with YoutubeDL(ydl_opts) as y:
-                info = y.extract_info(link, download=False)
-                xyz = os.path.join("downloads", f"{info['id']}.{info['ext']}")
-                if os.path.exists(xyz):
-                    return xyz
-                y.download([link])
-                return xyz
+            if cookiefile:
+                ydl_opts["cookiefile"] = cookiefile
+            with YoutubeDL(ydl_opts) as ydl:
+                info = ydl.extract_info(link, download=False)
+                out = os.path.join("downloads", f"{info['id']}.{info['ext']}")
+                if not os.path.exists(out):
+                    ydl.download([link])
+                return out
 
         @asyncify
         def video_dl():
-            # Merge aman (<=720p), keluaran biasanya mp4/webm; biarkan yt-dlp yang tentukan
+            # gabung best video (<=720p) + m4a → mp4 (stabil)
             ydl_opts = {
-                "format": "(bestvideo[height<=?720][width<=?1280][vcodec*=avc1]/bestvideo[height<=?720][width<=?1280])+(bestaudio[ext=m4a]/bestaudio)",
+                "format": "(bestvideo[height<=?720][width<=?1280][ext=mp4])+(bestaudio[ext=m4a])",
                 "outtmpl": "downloads/%(id)s.%(ext)s",
                 "geo_bypass": True,
                 "noplaylist": True,
@@ -411,27 +352,22 @@ class YouTube:
                 "quiet": True,
                 "no_warnings": True,
                 "prefer_ffmpeg": True,
-                "cookiefile": f"{cookies()}",
-                # Paksa hasil akhir mp4 kalau memungkinkan
                 "merge_output_format": "mp4",
             }
-            with YoutubeDL(ydl_opts) as y:
-                info = y.extract_info(link, download=False)
-                xyz = os.path.join("downloads", f"{info['id']}.mp4")
-                if os.path.exists(xyz):
-                    return xyz
-                y.download([link])
-                # Jika hasil bukan mp4 (misal webm), cari file yang ada
-                if os.path.exists(xyz):
-                    return xyz
-                xyz_any = os.path.join("downloads", f"{info['id']}.{info['ext']}")
-                return xyz_any if os.path.exists(xyz_any) else xyz
+            if cookiefile:
+                ydl_opts["cookiefile"] = cookiefile
+            with YoutubeDL(ydl_opts) as ydl:
+                info = ydl.extract_info(link, download=False)
+                out = os.path.join("downloads", f"{info['id']}.{info['ext']}")
+                if not os.path.exists(out):
+                    ydl.download([link])
+                return out
 
         @asyncify
         def song_video_dl():
             ydl_opts = {
                 "format": f"{format_id}+140",
-                "outtmpl": os.path.join("downloads", "%(id)s_%(format_id)s.%(ext)s"),
+                "outtmpl": os.path.join("downloads", f"%(id)s_{format_id}.%(ext)s"),
                 "geo_bypass": True,
                 "noplaylist": True,
                 "nocheckcertificate": True,
@@ -439,19 +375,18 @@ class YouTube:
                 "no_warnings": True,
                 "prefer_ffmpeg": True,
                 "merge_output_format": "mp4",
-                "cookiefile": f"{cookies()}",
             }
-            with YoutubeDL(ydl_opts) as y:
-                info = y.extract_info(link)
-                filename = f"{info['id']}_{info.get('format_id', format_id)}.mp4"
-                file_path = os.path.join("downloads", filename)
-                return file_path
+            if cookiefile:
+                ydl_opts["cookiefile"] = cookiefile
+            with YoutubeDL(ydl_opts) as ydl:
+                info = ydl.extract_info(link)
+                return os.path.join("downloads", f"{info['id']}_{format_id}.mp4")
 
         @asyncify
         def song_audio_dl():
             ydl_opts = {
                 "format": format_id,
-                "outtmpl": os.path.join("downloads", "%(id)s_%(format_id)s.%(ext)s"),
+                "outtmpl": os.path.join("downloads", f"%(id)s_{format_id}.%(ext)s"),
                 "geo_bypass": True,
                 "noplaylist": True,
                 "nocheckcertificate": True,
@@ -459,58 +394,45 @@ class YouTube:
                 "no_warnings": True,
                 "prefer_ffmpeg": True,
                 "postprocessors": [
-                    {
-                        "key": "FFmpegExtractAudio",
-                        "preferredcodec": "mp3",
-                        "preferredquality": "192",
-                    }
+                    {"key": "FFmpegExtractAudio", "preferredcodec": "mp3", "preferredquality": "192"}
                 ],
-                "cookiefile": f"{cookies()}",
             }
-            with YoutubeDL(ydl_opts) as y:
-                info = y.extract_info(link)
-                filename = f"{info['id']}_{info.get('format_id', format_id)}.mp3"
-                file_path = os.path.join("downloads", filename)
-                return file_path
+            if cookiefile:
+                ydl_opts["cookiefile"] = cookiefile
+            with YoutubeDL(ydl_opts) as ydl:
+                info = ydl.extract_info(link)
+                return os.path.join("downloads", f"{info['id']}_{format_id}.mp3")
 
+        # ==== cabang unduhan ====
         if songvideo:
             return await song_video_dl(), True
-
         if songaudio:
             return await song_audio_dl(), True
 
         if video:
-            # Untuk video playback PyTgCalls: sangat disarankan file lokal (merge),
-            # supaya tidak kena masalah video-only/ffprobe.
-            if await is_on_off(config.YTDOWNLOADER):
-                downloaded_file = await video_dl()
-                direct = True
+            # Gunakan unduh-lokal untuk stabilitas jika diaktifkan di config
+            if config.YTDOWNLOADER:
+                return await video_dl(), True
+            # Coba direct URL dulu, lalu fallback unduh
+            cmd = ["yt-dlp"]
+            if cookiefile:
+                cmd += ["--cookies", cookiefile]
             else:
-                # Coba direct url dulu; kalau hasilnya lebih dari satu baris (video+audio),
-                # kita tetap fallback ke unduh merge agar aman.
-                command = [
-                    "yt-dlp",
-                    "--cookies",
-                    cookies(),
-                    "-g",
-                    "-f",
-                    "best[height<=?720][width<=?1280]",
-                    link,
-                ]
-                out, err = await _shell_cmd(command)
-                urls = [l.strip() for l in out.splitlines() if l.strip()]
-                if len(urls) == 1 and urls[0]:
-                    downloaded_file = urls[0]
-                    direct = None
-                else:
-                    downloaded_file = await video_dl()
-                    direct = True
-        else:
-            downloaded_file = await audio_dl()
-            direct = True
+                self.use_fallback = True
+            cmd += ["-g", "-f", "best", link]
+            proc = await asyncio.create_subprocess_exec(
+                *cmd, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE
+            )
+            stdout, stderr = await proc.communicate()
+            if stdout:
+                return stdout.decode().splitlines()[0], None
+            # fallback unduh
+            self.use_fallback = True
+            return await video_dl(), True
 
-        return downloaded_file, direct
+        # audio default
+        return await audio_dl(), True
 
 
-# instance global
+# instance yang dipakai import lain
 youtube = YouTube()
