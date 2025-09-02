@@ -73,7 +73,11 @@ admin_34 : "❌➻ Gagal mencari aliran saat ini."
 # Bot
 
 # Start
-start_1 : "Hai, saya {0} 🥀.\n\n➻ Saya adalah bot streaming Telegram dengan beberapa fitur berguna.\n\nPlatform yang didukung: YouTube, Spotify, SoundCloud, dll.\n\nJangan ragu untuk menambahkan saya ke grup Anda."
+start_1 : "Halo, aku {0} 👋
+
+Aku bisa memutar musik & video langsung di Voice Chat. Mendukung YouTube, Spotify, SoundCloud, dan lainnya.
+
+Tambahkan aku ke grup lalu ketik /help untuk panduan cepat."
 start_2 : "Hai,\n ini adalah {0}\n\nBot pemutar musik yang cepat dan kuat dengan beberapa fitur hebat.\n\nUsername Asisten: @{1}\nID Asisten: {2}"
 start_3 : "Pemilik {0}, {1} baru saja bergabung dengan obrolan Anda."
 start_4 : "Pengguna sudo dari {0}, {1} baru saja bergabung dengan obrolan Anda."
@@ -233,7 +237,7 @@ song_11: "📤 Unggahan dimulai\nHarap tahan..."
 queue_1: "⏳ » Harap tunggu..."
 queue_2: "🚫 Daftar Antrean kosong. Tidak ada trek yang ditemukan."
 queue_3: "<u>**Trek yang Diantrekan:</u>** [Periksa Lebih Banyak Trek yang Diantrekan Dari Sini]({0})"
-queue_4: "**💫 Ditambahkan ke antrean di #{0}**\n\n**🥀Judul:** {1}\n**⏱ Durasi:** {2}\n**🥀Ditambahkan oleh:** {3} ❄️"
+queue_4: "**💫 Ditambahkan ke antrean di #{0}**\n\n**🎧Judul:** {1}\n**⏱ Durasi:** {2}\n**⚡Ditambahkan oleh:** {3} ❄️"
 queue_5: "🚫 Hanya satu trek yang ada dalam antrean; tambahkan beberapa trek lagi dalam antrean untuk memeriksa seluruh antrean."
 
 # All Streaming Lines
@@ -266,7 +270,7 @@ S_B_2 : "🔧 Pengaturan"
 S_B_3 : "💬 Dapatkan Bantuan!"
 S_B_4 : "🔔 Pembaruan"
 S_B_5 : "✚ Tambahkan Saya, Ayo Main! ✚"
-S_B_6 : "🚀 Repo GitHub"
+#S_B_6 : "🚀 Repo GitHub"
 S_B_7 : "👑 Pembuat"
 S_B_8 : "🔎 Bagaimana cara menggunakan? Menu Perintah"
 
