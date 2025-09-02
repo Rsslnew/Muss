@@ -25,6 +25,7 @@ from pytgcalls.types import (
     GroupCallConfig,
     MediaStream,
     StreamEnded,
+    AudioQuality,
 )
 
 import config
