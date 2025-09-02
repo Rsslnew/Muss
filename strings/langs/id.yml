@@ -80,7 +80,7 @@ start_4 : "Pengguna sudo dari {0}, {1} baru saja bergabung dengan obrolan Anda."
 start_5 : "🦸 **Supergrup diperlukan** 🦸\n\nHarap ubah **grup** Anda menjadi **supergrup** dan kemudian tambahkan saya kembali.\n\n**Bagaimana cara membuat supergrup?**\n🥱 Jadikan riwayat obrolan grup Anda **terlihat** sekali."
 start_6 : "**Obrolan yang masuk daftar hitam**\n\nObrolan ini masuk daftar hitam karena menggunakan bot. Minta pengguna sudo untuk memasukkan obrolan Anda ke daftar putih, daftar pengguna [sudo]({0})."
 start_7 : "Hai :) Saya hidup sejak **{0}**".
- 
+
 # Help Messages
 help_1 : "Klik tombol di bawah untuk informasi lebih lanjut. Jika Anda menghadapi masalah, Anda dapat bertanya di obrolan dukungan.\n\nSemua perintah dapat digunakan dengan: /"
 help_2 : "Hubungi saya di PM untuk bantuan."
@@ -272,7 +272,7 @@ S_B_8 : "🔎 Bagaimana cara menggunakan? Menu Perintah"
 
 #PlayMode
 PM_B_1 : "Putar langsung"
-PM_B_2 : "Inlinemakrup"
+PM_B_2 : "Markup Inline"
 PM_B_3 : "Putar Saluran"
 
 #Play
@@ -415,6 +415,7 @@ broad_4: "🗣️ Asisten {0} menyiarkan di {1} obrolan\n"
 broad_5: "**Penggunaan**:\n/broadcast [PESAN] atau [Balas ke Pesan]"
 broad_6: "❗ Harap berikan beberapa teks untuk disiarkan."
 broad_7: "**📬 Pesan disiarkan ke {0} pengguna dengan {1} pin dari bot.**"
+
 
 # Heroku
 heroku_1: "🔑 Harap pastikan **Kunci API Heroku** Anda, **Nama Aplikasi** Anda dikonfigurasi dengan benar di Heroku."
@@ -588,4 +589,3 @@ DEV_HELPER: |
   <b>{LOGGER_COMMAND} [aktifkan / nonaktifkan]</b> - Alihkan pencatatan bot dari kueri yang dicari ke grup log
   <b>{GETLOG_COMMAND} [Jumlah baris]</b> - Dapatkan log dari server
   <b>{AUTOEND_COMMAND} [aktifkan / nonaktifkan]</b> - Secara otomatis mengakhiri aliran setelah 30 detik jika tidak ada yang mendengarkan lagu
-.
