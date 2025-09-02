@@ -1,113 +1,83 @@
-ACTIVE_HELPER: |
-  <b>✧ {ACTIVEVC_COMMAND}</b> - Check active voice chats on the bot.
+plaintext  
+name : "🇮🇩 Indonesia"
 
-  <b>✧ {ACTIVEVIDEO_COMMAND}</b> - Check active voice and video calls on the bot.
+# General Strings
+general_1 : "🔄 Balas pesan pengguna atau berikan username/user_id."
+general_2 : "❌ Error! Penggunaan perintah salah."
+general_3 : "⚠️ Beberapa **kesalahan terjadi** saat memproses permintaan Anda.\n\nJenis kesalahan: {0}"
+general_4 : "👤 Anda adalah admin anonim di grup obrolan ini!\nKembali ke akun pengguna untuk mendapatkan hak admin."
+general_5 : "🔑 Anda harus menjadi admin dengan hak **mengelola obrolan video** untuk melakukan tindakan ini."
+general_6 : "📺 Bot tidak melakukan streaming di obrolan video."
 
-  <b>✧ {AC_COMMAND}</b> - Check active video calls on the bot.
+# Classes - Telegram.py
+tg_1 : "⚠️ Bot sedang **kelebihan beban** dengan unduhan saat ini.\n\n**Coba lagi setelah:** {0} (__perkiraan waktu__)"
+tg_2 : "❌ Gagal mengunduh media dari Telegram."
 
-  <b>✧ {STATS_COMMAND}</b> - Check bot stats.
+# Core - Call.py
+call_1 : "🤖 Bot memerlukan izin **admin** untuk mengundang akun asisten ke saluran Anda."
+call_2 : "🚫 Asisten diblokir di grup atau saluran Anda.\nHarap buka blokir dan putar lagu lagi.\n\n**Username Asisten:** @{0}\n**ID Asisten:** {1}"
+call_3 : "❗ Terjadi kesalahan saat mengundang akun asisten ke grup Anda.\n\n**Alasan**: {0}"
+call_4 : "🔗 Bot memerlukan izin **undang pengguna melalui tautan** untuk mengundang akun asisten ke grup obrolan Anda."
+call_5 : "⏳ Akun asisten akan bergabung dalam 5 detik, harap tunggu..."
+call_6 : "✅ Akun asisten {0} berhasil bergabung.\n\nMemulai musik sekarang."
+call_7 : "❌ **Gagal mengganti aliran**\nSilakan gunakan /skip untuk mengubah trek lagi."
+call_8 : "📥 Mengunduh trek berikutnya dari daftar putar...."
+call_9 : "📉 Asisten bergabung dengan terlalu banyak obrolan, oleh karena itu asisten tidak dapat bergabung di sini\nHubungi [Grup Dukungan]({0}) untuk memperbaiki dan memberi tahu masalah ini."
+call_10: "⏳ Asisten sedang dalam FloodWait karena bergabung/keluar, harap tunggu {0} detik."
 
-ADMIN_HELPER: |
-  <b>c stands for channel play</b>
+# PLUGINS - Auth.py
+auth_1 : "🔒 Anda hanya dapat memiliki 20 pengguna dalam daftar pengguna resmi (aul) grup Anda."
+auth_2 : "✅ Ditambahkan ke daftar pengguna resmi grup Anda."
+auth_3 : "⚠️ Sudah ada dalam daftar pengguna resmi."
+auth_4 : "❌ Dihapus dari daftar pengguna resmi grup ini."
+auth_5 : "🚫 Pengguna yang ditargetkan bukan pengguna resmi."
+auth_6 : "🔄 Mengambil pengguna resmi...harap tunggu!"
+auth_7 : "**Daftar pengguna resmi[aul]:**\n\n"
+auth_8 : "┗ Ditambahkan oleh:-"
 
-  <b>✧ {PAUSE_COMMAND}</b> - Jeda the playing music.
-  <b>✧ {RESUME_COMMAND}</b> - Lanjutkan the paused music.
-  <b>✧ {MUTE_COMMAND}</b> - Mute the playing music.
-  <b>✧ {UNMUTE_COMMAND}</b> - Unmute the muted music.
-  <b>✧ {SKIP_COMMAND}</b> - Lewati the current playing music.
-  <b>✧ {STOP_COMMAND}</b> - Berhenti the playing music.
-  <b>✧ {SHUFFLE_COMMAND}</b> - Randomly shuffle the queued playlist/songs.
-  <b>✧ {SEEK_COMMAND}</b> - Forward seek the music.
-  <b>✧ {SEEK_BACK_COMMAND}</b> - Backward seek the music to your duration.
-  <b>✧ {REBOOT_COMMAND}</b> - Reboot bot for your chat.
+# PLUGINS - Admins
+admin_1 : "🎶➻ Musik sudah dijeda!"
+admin_2 : "🎶➻ Musik dijeda oleh {}!"
+admin_3 : "🎶➻ Musik sudah dilanjutkan."
+admin_4 : "🎶➻ Musik dilanjutkan oleh {}"
+admin_5 : "🔇➻ Musik sudah dimatikan suaranya"
+admin_6 : "🔇➻ Musik dimatikan suaranya oleh {}!"
+admin_7 : "🔊➻ Musik sudah dihidupkan suaranya"
+admin_8 : "🔊➻ Musik dihidupkan suaranya oleh {}!"
+admin_9 : "⏹️➻ Musik diakhiri/dihentikan oleh {}!"
+admin_10: "⏭️➻ Musik dilewati oleh {}! Tidak ada lagi musik dalam antrean"
+admin_11 : "❌ Error saat mengubah aliran ke **{0}**\n\nSilakan gunakan /skip lagi."
+admin_12 : "🚫 Tidak dapat melompat ke trek tertentu karena pemutaran berulang diaktifkan. Harap nonaktifkan pemutaran berulang melalui `/loop disable` untuk menggunakan fitur ini."
+admin_13 : "🔢 Silakan gunakan angka numerik untuk trek tertentu, seperti 1, 2 atau 4 dll."
+admin_14 : "⚠️ Setidaknya 2 trek diperlukan dalam antrean untuk melompat ke nomor tertentu. Periksa antrean dengan /queue"
+admin_15 : "❗ Tidak cukup trek dalam antrean untuk nilai yang Anda berikan. Harap pilih angka antara 1 dan {0}"
+admin_16 : "🚫 Gagal melompat ke trek tertentu.\n\nPeriksa antrean yang tersisa dengan /queue"
+admin_17 : "{0}.. ⏳ Harap Tunggu"
+admin_18 : "❌ Daftar Admin Tidak Ditemukan\n\nHarap muat ulang daftar admin melalui /admincache atau /reload"
+admin_19 : "🔑 Anda harus menjadi admin dengan hak mengelola obrolan suara untuk melakukan ini.\nJika Anda sudah menjadi admin, muat ulang admincache melalui /admincache"
+admin_20 : "✅ Cache admin berhasil dimuat ulang."
+admin_21 : "❌ Tidak ada apa pun di dalam antrean untuk diacak"
+admin_22 : "🚫 Gagal mengacak.\n\nPeriksa antrean: /queue"
+admin_23 : "**Antrean Diacak oleh {0}**\n\nPeriksa antrean yang diacak: /queue"
+admin_24 : "**Penggunaan:**\n/loop [enable/disable] atau [Angka antara 1-10]\n\nContoh: `/loop 5`"
+admin_25 : "🔁 Pengulangan diaktifkan oleh **{0}** selama **{1}** kali. Bot sekarang akan mengulangi musik yang sedang diputar di obrolan suara selama **{1}** kali"
+admin_26 : "⚠️ Silakan gunakan angka antara 1-10 untuk pemutaran berulang"
+admin_27 : "🔁 Pemutaran Berulang telah dinonaktifkan"
+admin_28 : "📏 Penggunaan:\n/seek atau /seekback [Durasi dalam detik]"
+admin_29 : "🔢 Silakan gunakan durasi numerik dalam detik seperti 10-20-30 detik untuk mencari"
+admin_30 : "❌ Maaf, tetapi Anda tidak dapat mencari aliran yang sedang diputar. Itu hanya dapat dilewati atau dihentikan."
+admin_31 : "🚫 Bot tidak dapat mencari karena durasi yang diberikan terlalu tinggi. Anda perlu mencari ke durasi yang lebih rendah dan ingat bahwa waktu 10 detik tersisa setelah mencari.\n\nSaat ini diputar **{0}** menit..."
+admin_32 : "⏳➻ Harap Tunggu... Mencari aliran yang sedang berlangsung."
+admin_33 : "✅➻ Berhasil Mencari Aliran ke {0} Menit"
+admin_34 : "❌➻ Gagal mencari aliran saat ini."
 
-  <b>✧ {SKIP_COMMAND}</b> [Number (Example: 3)] - Lewati music to a specific number.
-  Example: <b>/skip 3</b> will skip to the third queued music and will ignore 1 and 2 in the queue.
+# Bot
 
-  <b>✧ {LOOP_COMMAND}</b> [Enable/Disable] or [Number between 1-10] - When activated,
-  the bot will loop the current music 1-10 times in voice chat. Default loop value is 10 times.
-
-AUTH_HELPER: |
-  <b>Auth Penggunas can use Admin commands without admin rights in your chat.</b>
-
-  <b>✧ {AUTH_COMMAND}</b> [Penggunaname] - Add a user to AUTH LIST of the Grup.
-  <b>✧ {UNAUTH_COMMAND}</b> [Penggunaname] - Remove a user from AUTH LIST of the group.
-  <b>✧ {AUTHUSERS_COMMAND}</b> - Check AUTH LIST of the Grup.
-
-BLIST_HELPER: |
-  <b>✧ {BLACKLISTCHAT_COMMAND}</b> [chat ID] - Blacklist any chat from using the Music Bot.
-  <b>✧ {WHITELISTCHAT_COMMAND}</b> [chat ID] - Whitelist any blacklisted chat from using the Music Bot.
-  <b>✧ {BLACKLISTEDCHAT_COMMAND}</b> - Check all blocked chats.
-
-  <b>✧ {BLOCK_COMMAND}</b> [Penggunaname or reply to a user] - Prevents a user from using bot commands.
-  <b>✧ {UNBLOCK_COMMAND}</b> [Penggunaname or reply to a user] - Remove a user from the bot's blocked list.
-  <b>✧ {BLOCKED_COMMAND}</b> - Check the list of blocked users.
-
-  <b>✧ {GBAN_COMMAND}</b> [Penggunaname or reply to a user] - Gban a user from all served chats and stop them from using your bot.
-  <b>✧ {UNGBAN_COMMAND}</b> [Penggunaname or reply to a user] - Remove a user from the bot's gban list and allow them to use your bot.
-  <b>✧ {GBANNED_COMMAND}</b> - Check the list of gban users.
-
-BOT_HELPER: |
-  <b>★ {GSTATS_COMMAND}</b> - Get Top 10 Tracks Global Statistik, Top 10 Penggunas of Bot, Top 10 Obrolans on Bot, Top 10 Putared in a chat, etc.
-
-  <b>★ {SUDOUSERS_COMMAND}</b> - Check Sudo users of the bot.
-
-  <b>★ {LYRICS_COMMAND} [Music Name]</b> - Cari lyrics for the particular music on the web.
-
-  <b>★ {SONG_COMMAND} [Track Name] or [YT Link]</b> - Unduh any track from YouTube in MP3 or MP4 formats.
-
-  <b>★ {QUEUE_COMMAND}</b> - Check the queue list of music.
-
-  <u><b>⚡️Pribadi Bot:</b></u>
-
-  <b>✧ {AUTHORIZE_COMMAND} [CHAT_ID]</b> - Allow a chat to use your bot.
-  <b>✧ {UNAUTHORIZE_COMMAND} [CHAT_ID]</b> - Disallow a chat from using your bot.
-  <b>✧ {AUTHORIZED_COMMAND}</b> - Check all allowed chats of your bot.
-
-DEV_HELPER: |
-  <b><u>Add and remove sudoers:</u></b>
-  <b>{ADDSUDO_COMMAND} [Penggunaname or reply to a user] - Add sudo in your bot</b>
-  <b>{DELSUDO_COMMAND} [Penggunaname or userid or reply to a user] - Remove from bot sudoers</b>
-  <b>{SUDOUSERS_COMMAND} - Get a list of all sudoers</b>
-
-  <b><u>Heroku:</u></b>
-  <b>{USAGE_COMMAND}</b> - Dyno usage
-  <b>{GETVAR_COMMAND} [Var Name]</b> - Get a config var from vars
-  <b>{DELVAR_COMMAND} [Var Name]</b> - Delete a var from vars
-  <b>{SETVAR_COMMAND} [Var Name] [Value]</b> - Add or update a var. Separate var and its value with a space
-
-  <b><u>Bot command:</u></b>
-  <b>{RESTART_COMMAND}</b> - Restart the bot (SUDOERS only)
-  <b>{UPDATE_COMMAND}</b> - Update the bot
-  <b>{SPEEDTEST_COMMAND}</b> - Check server speeds
-  <b>{MAINTENANCE_COMMAND} [enable / disable]</b> - Toggle bot maintenance mode
-  <b>{LOGGER_COMMAND} [enable / disable]</b> - Toggle bot logging of searched queries to log group
-  <b>{GETLOG_COMMAND} [Number of lines]</b> - Get logs from server
-  <b>{AUTOEND_COMMAND} [enable / disable]</b> - Automatically end the stream after 30s if no one is listening to songs
-
-GCAST_HELPER: |
-  <b>{BROADCAST_COMMAND} [Message or Reply to any message]</b> » Broadcast a message to served chats of bot
-
-  <u>Broadcasting Modes:</u>
-  <b><code>-pin</code></b> » Pins your broadcasted message in served chats
-  <b><code>-pinloud</code></b> » Pins your broadcasted message in served chats and sends notification to the members
-  <b><code>-user</code></b> » Broadcast the message to users who have started your bot [You can also pin the message by adding `-pin` or `-pinloud`]
-  <b><code>-assistant</code></b> » Broadcast your message through all assistants of the bot
-  <b><code>-nobot</code></b> » Ensures that the bot doesn't broadcast the message [Useful when you don't want to broadcast the message to groups]
-
-  > <b>Example:</b> <code>/{BROADCAST_COMMAND} -user -assistant -pin Testing broadcast</code>
-
-PLAY_HELPER: |
-  <b>✧ {PLAY_COMMAND}</b> - Bot will start playing your given query on voice chat or stream live links on voice chats.
-
-  <b>✧ {PLAYMODE_COMMAND}</b> - Force Putar stops the current playing track on voice chat and starts playing the searched track instantly without disturbing/clearing the queue.
-
-  <b>✧ {CHANNELPLAY_COMMAND}</b> - Connect channel to a group and stream music on channel's voice chat from your group.
-
-  <b>✧ {STREAM_COMMAND}</b> - Streaming a URL that you believe is direct or m3u8 that can't be played by /play.
-
-PLIST_HELPER: |
-  <b>{PLAYLIST_COMMAND}</b> - Check your whole playlist on the bot server
-  <b>{DELETE_PLAYLIST_COMMAND}</b> - Delete any song from your saved playlist
-  <b>{PLAY_PLAYLIST_COMMAND}</b> - Mulai playing your saved playlist in **audio**
-  <b>{PLAY_PLAYLIST_COMMAND}</b> - Mulai playing your playlist in **video**
+# Start
+start_1 : "Hai, saya {0} 🥀.\n\n➻ Saya adalah bot streaming Telegram dengan beberapa fitur berguna.\n\nPlatform yang didukung: YouTube, Spotify, SoundCloud, dll.\n\nJangan ragu untuk menambahkan saya ke grup Anda."
+start_2 : "Hai,\n ini adalah {0}\n\nBot pemutar musik yang cepat dan kuat dengan beberapa fitur hebat.\n\nUsername Asisten: @{1}\nID Asisten: {2}"
+start_3 : "Pemilik {0}, {1} baru saja bergabung dengan obrolan Anda."
+start_4 : "Pengguna sudo dari {0}, {1} baru saja bergabung dengan obrolan Anda."
+start_5 : "🦸 **Supergrup diperlukan** 🦸\n\nHarap ubah **grup** Anda menjadi **supergrup** dan kemudian tambahkan saya kembali.\n\n**Bagaimana cara membuat supergrup?**\n🥱 Jadikan riwayat obrolan grup Anda **terlihat** sekali."
+start_6 : "**Obrolan yang masuk daftar hitam**\n\nObrolan ini masuk daftar hitam karena menggunakan bot. Minta pengguna sudo untuk memasukkan obrolan Anda ke daftar putih, daftar pengguna [sudo]({0})."
+start_7 : "Hai :) Saya hidup sejak **{0}**".
