@@ -1,4 +1,4 @@
-# YukkiMusic/core/call.py — full-fix (ffprobe-safe + audio_params-safe)
+# YukkiMusic/core/call.py — full-fix (ffprobe-safe + URL precheck + fallback download)
 import asyncio
 import logging
 import traceback
@@ -60,6 +60,10 @@ links = {}
 logger = logging.getLogger(__name__)
 
 
+def _is_http_url(s: str) -> bool:
+    return isinstance(s, str) and s.startswith(("http://", "https://"))
+
+
 async def _clear_(chat_id: int):
     popped = db.pop(chat_id, None)
     if popped:
@@ -83,7 +87,7 @@ async def _ensure_silence_file() -> str:
                 "-y",
                 "-f",
                 "lavfi",
-                " -i",
+                "-i",
                 "anullsrc=r=48000:cl=mono",
                 "-t",
                 "2",
@@ -122,7 +126,7 @@ async def _ensure_silence_file() -> str:
 
 
 async def _ffprobe_json_ok(sample_path: str) -> bool:
-    """True jika ffprobe tersedia dan mengeluarkan JSON valid untuk sample_path."""
+    """True jika ffprobe tersedia dan mengeluarkan JSON valid untuk path/URL."""
     if not shutil.which("ffprobe"):
         return False
     try:
@@ -161,17 +165,16 @@ def _default_audio_quality():
         return AudioQuality.HIGH
     except Exception:
         pass
-    # fallback terakhir: ambil item pertama enum
     try:
         return list(AudioQuality)[0]
     except Exception:
-        # sangat kecil kemungkinan sampai sini; sebagai guard, tetap kembalikan MEDIUM-like
         return getattr(AudioQuality, "MEDIUM", None) or getattr(AudioQuality, "HIGH", None)
 
 
 class Call:
     def __init__(self):
         self.calls = []
+        self._ffprobe_warned = False  # batasi warning ProcessLookupError sekali saja
         for client in userbot.clients:
             pycall = PyTgCalls(
                 client,
@@ -198,7 +201,11 @@ class Call:
         try:
             return await assistant.play(chat_id, stream, config=call_config)
         except json.JSONDecodeError:
-            logger.warning("ffprobe JSONDecodeError → fallback ke silence.")
+            if not self._ffprobe_warned:
+                logger.warning("JSONDecodeError ffprobe → retry 1x dengan silence.")
+                self._ffprobe_warned = True
+            else:
+                logger.debug("JSONDecodeError ffprobe (diabaikan, retry dengan silence).")
             try:
                 fallback_path = await _ensure_silence_file()
                 ap = self._ap(audio_params)
@@ -211,7 +218,11 @@ class Call:
             except Exception:
                 raise
         except ProcessLookupError:
-            logger.warning("ProcessLookupError saat terminate ffprobe → retry 1x dengan silence.")
+            if not self._ffprobe_warned:
+                logger.warning("ProcessLookupError saat terminate ffprobe → retry 1x dengan silence.")
+                self._ffprobe_warned = True
+            else:
+                logger.debug("ProcessLookupError ffprobe (diabaikan, retry dengan silence).")
             try:
                 fallback_path = await _ensure_silence_file()
                 ap = self._ap(audio_params)
@@ -223,6 +234,31 @@ class Call:
                 return await assistant.play(chat_id, silent_stream, config=call_config)
             except Exception:
                 raise
+
+    async def _ensure_local_playable(self, src: str, title_hint: str | None, video: bool) -> tuple[str, bool, str | None]:
+        """
+        Pastikan sumber bisa di-play:
+          - Jika file lokal -> langsung.
+          - Jika URL -> tes ffprobe. Kalau gagal, coba download via fallback.download().
+          - Kembalikan: (source_path_or_url, is_url, ffmpeg_params_if_any)
+        """
+        if not _is_http_url(src):
+            return src, False, None  # local file
+
+        # Coba ffprobe URL
+        if await _ffprobe_json_ok(src):
+            reconnect = "-reconnect 1 -reconnect_streamed 1 -reconnect_at_eof 1 -rw_timeout 15000000"
+            return src, True, reconnect
+
+        # Gagal di-probe -> coba unduh jadi file lokal
+        try:
+            q = src if ("youtube.com" in src or "youtu.be" in src) else (title_hint or src)
+            file_path, _meta, _v = await fallback.download(q, video=video)
+            return file_path, False, None
+        except Exception as e:
+            logger.warning(f"_ensure_local_playable: gagal download, pakai URL langsung: {e}")
+            reconnect = "-reconnect 1 -reconnect_streamed 1 -reconnect_at_eof 1 -rw_timeout 15000000"
+            return src, True, reconnect
 
     async def pause_stream(self, chat_id: int):
         assistant = await group_assistant(self, chat_id)
@@ -276,26 +312,30 @@ class Call:
         audio_stream_quality = self._ap(await get_audio_bitrate(chat_id))
         video_stream_quality = await get_video_bitrate(chat_id)
         call_config = GroupCallConfig(auto_start=False)
+
+        src, is_url, ff = await self._ensure_local_playable(link, None, bool(video))
         if video:
             stream = MediaStream(
-                link,
+                src,
                 audio_parameters=audio_stream_quality,
                 video_parameters=video_stream_quality,
+                ffmpeg_parameters=(ff or None),
             )
         elif image and config.PRIVATE_BOT_MODE:
             stream = MediaStream(
                 image,
-                audio_path=link,
+                audio_path=src,
                 audio_parameters=audio_stream_quality,
                 video_parameters=video_stream_quality,
+                ffmpeg_parameters=(ff or None),
             )
         else:
             stream = MediaStream(
-                link,
+                src,
                 audio_parameters=audio_stream_quality,
                 video_flags=MediaStream.Flags.IGNORE,
+                ffmpeg_parameters=(ff or None),
             )
-
         await self._safe_play(
             assistant,
             chat_id,
@@ -332,14 +372,18 @@ class Call:
             audio_params=audio_stream_quality,
         )
 
-    async def stream_call(self, link: str):
+    async def stream_call(self, link: str | None = None):
         assistant = await group_assistant(self, config.LOG_GROUP_ID)
         call_config = GroupCallConfig(auto_start=False)
+        # pakai silence agar tidak memicu ffprobe warning saat boot
+        audio_stream_quality = self._ap(await get_audio_bitrate(config.LOG_GROUP_ID))
+        silence = await _ensure_silence_file()
         await self._safe_play(
             assistant,
             config.LOG_GROUP_ID,
-            MediaStream(link),
+            MediaStream(silence, audio_parameters=audio_stream_quality, video_flags=MediaStream.Flags.IGNORE),
             call_config,
+            audio_params=audio_stream_quality,
         )
         await asyncio.sleep(0.5)
         await assistant.leave_call(config.LOG_GROUP_ID)
@@ -438,24 +482,28 @@ class Call:
         video_stream_quality = await get_video_bitrate(chat_id)
         call_config = GroupCallConfig(auto_start=False)
 
+        src, is_url, ff = await self._ensure_local_playable(link, None, bool(video))
         if video:
             stream = MediaStream(
-                link,
+                src,
                 audio_parameters=audio_stream_quality,
                 video_parameters=video_stream_quality,
+                ffmpeg_parameters=(ff or None),
             )
         elif image and config.PRIVATE_BOT_MODE:
             stream = MediaStream(
                 image,
-                audio_path=link,
+                audio_path=src,
                 audio_parameters=audio_stream_quality,
                 video_parameters=video_stream_quality,
+                ffmpeg_parameters=(ff or None),
             )
         else:
             stream = MediaStream(
-                link,
+                src,
                 audio_parameters=audio_stream_quality,
                 video_flags=MediaStream.Flags.IGNORE,
+                ffmpeg_parameters=(ff or None),
             )
 
         try:
@@ -542,11 +590,13 @@ class Call:
                 n, link = await youtube.video(videoid, True)
                 if n == 0:
                     return await app.send_message(original_chat_id, text=_["call_7"])
+                ff = "-reconnect 1 -reconnect_streamed 1 -reconnect_at_eof 1 -rw_timeout 15000000"
                 if video:
                     stream = MediaStream(
                         link,
                         audio_parameters=audio_stream_quality,
                         video_parameters=video_stream_quality,
+                        ffmpeg_parameters=ff,
                     )
                 else:
                     try:
@@ -559,12 +609,14 @@ class Call:
                             audio_path=link,
                             audio_parameters=audio_stream_quality,
                             video_parameters=video_stream_quality,
+                            ffmpeg_parameters=ff,
                         )
                     else:
                         stream = MediaStream(
                             link,
                             audio_parameters=audio_stream_quality,
                             video_flags=MediaStream.Flags.IGNORE,
+                            ffmpeg_parameters=ff,
                         )
                 try:
                     await self._safe_play(
@@ -682,17 +734,20 @@ class Call:
                 db[chat_id][0]["markup"] = "stream"
 
             elif "index_" in queued:
+                src, is_url, ff = await self._ensure_local_playable(videoid, title, bool(video))
                 stream = (
                     MediaStream(
-                        videoid,
+                        src,
                         audio_parameters=audio_stream_quality,
                         video_parameters=video_stream_quality,
+                        ffmpeg_parameters=(ff or None),
                     )
                     if str(streamtype) == "video"
                     else MediaStream(
-                        videoid,
+                        src,
                         audio_parameters=audio_stream_quality,
                         video_flags=MediaStream.Flags.IGNORE,
+                        ffmpeg_parameters=(ff or None),
                     )
                 )
                 try:
@@ -732,25 +787,29 @@ class Call:
                     except Exception:
                         image = None
 
+                src, is_url, ff = await self._ensure_local_playable(queued, title, bool(video))
                 if video:
                     stream = MediaStream(
-                        queued,
+                        src,
                         audio_parameters=audio_stream_quality,
                         video_parameters=video_stream_quality,
+                        ffmpeg_parameters=(ff or None),
                     )
                 else:
                     if image and config.PRIVATE_BOT_MODE:
                         stream = MediaStream(
                             image,
-                            audio_path=queued,
+                            audio_path=src,
                             audio_parameters=audio_stream_quality,
                             video_parameters=video_stream_quality,
+                            ffmpeg_parameters=(ff or None),
                         )
                     else:
                         stream = MediaStream(
-                            queued,
+                            src,
                             audio_parameters=audio_stream_quality,
                             video_flags=MediaStream.Flags.IGNORE,
+                            ffmpeg_parameters=(ff or None),
                         )
                 try:
                     await self._safe_play(
