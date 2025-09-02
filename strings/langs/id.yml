@@ -79,7 +79,7 @@ start_3 : "Pemilik {0}, {1} baru saja bergabung dengan obrolan Anda."
 start_4 : "Pengguna sudo dari {0}, {1} baru saja bergabung dengan obrolan Anda."
 start_5 : "🦸 **Supergrup diperlukan** 🦸\n\nHarap ubah **grup** Anda menjadi **supergrup** dan kemudian tambahkan saya kembali.\n\n**Bagaimana cara membuat supergrup?**\n🥱 Jadikan riwayat obrolan grup Anda **terlihat** sekali."
 start_6 : "**Obrolan yang masuk daftar hitam**\n\nObrolan ini masuk daftar hitam karena menggunakan bot. Minta pengguna sudo untuk memasukkan obrolan Anda ke daftar putih, daftar pengguna [sudo]({0})."
-start_7 : "Hai :) Saya hidup sejak **{0}**".
+start_7 : "Hai :) Saya hidup sejak **{0}**."
 
 # Help Messages
 help_1 : "Klik tombol di bawah untuk informasi lebih lanjut. Jika Anda menghadapi masalah, Anda dapat bertanya di obrolan dukungan.\n\nSemua perintah dapat digunakan dengan: /"
