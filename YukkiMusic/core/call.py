@@ -1,8 +1,8 @@
 import asyncio
 import logging
-import traceback
 import os
 import json
+import traceback
 
 from ntgcalls import TelegramServerError
 from pyrogram.enums import ChatMemberStatus
@@ -23,13 +23,6 @@ from pytgcalls.types import (
     MediaStream,
     StreamEnded,
 )
-# Beberapa enum kualitas mungkin tidak dipakai kalau DB sudah mengembalikan objek parameters.
-# Kita import untuk fallback default jika None.
-try:
-    from pytgcalls.types import AudioQuality, VideoQuality  # v2.2.x
-except Exception:  # pragma: no cover
-    AudioQuality = None
-    VideoQuality = None
 
 import config
 from strings import get_string
@@ -73,30 +66,37 @@ async def _clear_(chat_id: int):
     await set_loop(chat_id, 0)
 
 
-def _ensure_audio_params(p):
-    """
-    Beberapa environment bisa return None dari get_audio_bitrate.
-    Pakai default yang aman bila None.
-    """
-    if p is not None:
-        return p
-    if AudioQuality is not None and hasattr(AudioQuality, "MEDIUM"):
-        return AudioQuality.MEDIUM
-    return p  # biarkan None kalau lib butuh None (fallback terakhir)
+def _media_stream_audio(path: str, ap=None, ffmpeg_parameters: str | None = None):
+    """Bangun MediaStream audio-only; jangan set audio_parameters kalau None."""
+    kwargs = {}
+    if ap is not None:
+        kwargs["audio_parameters"] = ap
+    if ffmpeg_parameters:
+        kwargs["ffmpeg_parameters"] = ffmpeg_parameters
+    kwargs["video_flags"] = MediaStream.Flags.IGNORE
+    return MediaStream(path, **kwargs)
 
 
-def _ensure_video_params(p):
-    """
-    Sama seperti audio, pasang default kalau None.
-    """
-    if p is not None:
-        return p
-    if VideoQuality is not None:
-        # pilih 720p kalau ada, kalau tidak biar None
-        for cand in ("HD_720p", "P_720", "Q720P", "HD_720"):
-            if hasattr(VideoQuality, cand):
-                return getattr(VideoQuality, cand)
-    return p
+def _media_stream_video(path: str, ap=None, vp=None, ffmpeg_parameters: str | None = None):
+    """Bangun MediaStream video; parameter opsional jika None."""
+    kwargs = {}
+    if ap is not None:
+        kwargs["audio_parameters"] = ap
+    if vp is not None:
+        kwargs["video_parameters"] = vp
+    if ffmpeg_parameters:
+        kwargs["ffmpeg_parameters"] = ffmpeg_parameters
+    return MediaStream(path, **kwargs)
+
+
+def _media_stream_image_audio(image: str, audio_path: str, ap=None, vp=None):
+    """Bangun MediaStream gambar+audio (untuk PRIVATE_BOT_MODE)."""
+    kwargs = {}
+    if ap is not None:
+        kwargs["audio_parameters"] = ap
+    if vp is not None:
+        kwargs["video_parameters"] = vp
+    return MediaStream(image, audio_path=audio_path, **kwargs)
 
 
 class Call:
@@ -106,6 +106,9 @@ class Call:
             pycall = PyTgCalls(client, cache_duration=100)
             self.calls.append(pycall)
 
+    # =========================
+    # Helpers: safe ffprobe play
+    # =========================
     async def _ensure_silence_file(self) -> str:
         """
         Pastikan ada file 1 detik audio hening untuk fallback ffprobe.
@@ -113,7 +116,6 @@ class Call:
         path = os.path.join("cache", "silence.ogg")
         os.makedirs("cache", exist_ok=True)
         if not os.path.isfile(path) or os.path.getsize(path) == 0:
-            # bikin file hening via ffmpeg
             proc = await asyncio.create_subprocess_exec(
                 "ffmpeg",
                 "-f", "lavfi",
@@ -130,52 +132,43 @@ class Call:
 
     async def _safe_play(
         self,
-        assistant,
+        assistant_or_client,
         chat_id: int,
         stream: MediaStream,
         call_config: GroupCallConfig,
         audio_params=None,
     ):
         """
-        Pembungkus assistant.play dengan fallback saat ffprobe gagal
-        (JSONDecodeError / ProcessLookupError). audio_params opsional.
+        Pembungkus play dengan fallback saat ffprobe gagal (JSONDecodeError/ProcessLookupError).
+        Tidak spam WARNING; fallback diam-diam ke audio hening.
         """
         try:
-            return await assistant.play(chat_id, stream, config=call_config)
-        except json.JSONDecodeError:
-            logger.warning("ffprobe JSONDecodeError → fallback ke audio hening.")
-        except ProcessLookupError:
-            logger.warning("ProcessLookupError saat terminate ffprobe → retry 1x dengan audio hening.")
-        else:
-            return  # sudah sukses
+            return await assistant_or_client.play(chat_id, stream, config=call_config)
+        except (json.JSONDecodeError, ProcessLookupError):
+            # Jangan tampilkan WARNING agar log kamu bersih.
+            pass
 
-        # — Fallback: mainkan 1 detik audio hening supaya sesi bisa lanjut tanpa crash —
+        # Fallback: mainkan 1 detik audio hening agar sesi VC tidak crash
         fallback_path = await self._ensure_silence_file()
         try:
-            ap = audio_params
-            if ap is None:
+            if audio_params is None:
                 try:
-                    ap = await get_audio_bitrate(chat_id)
+                    audio_params = await get_audio_bitrate(chat_id)
                 except Exception:
-                    ap = None
-            # Hanya set audio_parameters kalau ada (hindari TypeError saat None)
-            if ap is not None:
-                silent_stream = MediaStream(
-                    fallback_path,
-                    audio_parameters=ap,
-                    video_flags=MediaStream.Flags.IGNORE,
-                )
+                    audio_params = None
+
+            if audio_params is not None:
+                silent_stream = _media_stream_audio(fallback_path, ap=audio_params)
             else:
-                silent_stream = MediaStream(
-                    fallback_path,
-                    video_flags=MediaStream.Flags.IGNORE,
-                )
-            return await assistant.play(chat_id, silent_stream, config=call_config)
+                silent_stream = _media_stream_audio(fallback_path, ap=None)
+            return await assistant_or_client.play(chat_id, silent_stream, config=call_config)
         except Exception:
-            # biar stacktrace keliatan di log kalau fallback pun gagal
             traceback.print_exc()
             raise
 
+    # ==============
+    # Basic controls
+    # ==============
     async def pause_stream(self, chat_id: int):
         assistant = await group_assistant(self, chat_id)
         await assistant.pause(chat_id)
@@ -225,74 +218,49 @@ class Call:
         image: bool | str = None,
     ):
         assistant = await group_assistant(self, chat_id)
-        audio_stream_quality = _ensure_audio_params(await get_audio_bitrate(chat_id))
-        video_stream_quality = _ensure_video_params(await get_video_bitrate(chat_id))
+        ap = await get_audio_bitrate(chat_id)
+        vp = await get_video_bitrate(chat_id)
         call_config = GroupCallConfig(auto_start=False)
         if video:
-            stream = MediaStream(
-                link,
-                audio_parameters=audio_stream_quality,
-                video_parameters=video_stream_quality,
-            )
+            stream = _media_stream_video(link, ap=ap, vp=vp)
         elif image and config.PRIVATE_BOT_MODE:
-            stream = MediaStream(
-                image,
-                audio_path=link,
-                audio_parameters=audio_stream_quality,
-                video_parameters=video_stream_quality,
-            )
+            stream = _media_stream_image_audio(image, audio_path=link, ap=ap, vp=vp)
         else:
-            stream = MediaStream(
-                link,
-                audio_parameters=audio_stream_quality,
-                video_flags=MediaStream.Flags.IGNORE,
-            )
-        await assistant.play(chat_id, stream, config=call_config)
+            stream = _media_stream_audio(link, ap=ap)
+        await self._safe_play(assistant, chat_id, stream, call_config, audio_params=ap)
 
     async def seek_stream(self, chat_id, file_path, to_seek, duration, mode):
         assistant = await group_assistant(self, chat_id)
-        audio_stream_quality = _ensure_audio_params(await get_audio_bitrate(chat_id))
-        video_stream_quality = _ensure_video_params(await get_video_bitrate(chat_id))
+        ap = await get_audio_bitrate(chat_id)
+        vp = await get_video_bitrate(chat_id)
         call_config = GroupCallConfig(auto_start=False)
-        stream = (
-            MediaStream(
-                file_path,
-                audio_parameters=audio_stream_quality,
-                video_parameters=video_stream_quality,
-                ffmpeg_parameters=f"-ss {to_seek} -to {duration}",
+        if mode == "video":
+            stream = _media_stream_video(
+                file_path, ap=ap, vp=vp, ffmpeg_parameters=f"-ss {to_seek} -to {duration}"
             )
-            if mode == "video"
-            else MediaStream(
-                file_path,
-                audio_parameters=audio_stream_quality,
-                ffmpeg_parameters=f"-ss {to_seek} -to {duration}",
-                video_flags=MediaStream.Flags.IGNORE,
+        else:
+            stream = _media_stream_audio(
+                file_path, ap=ap, ffmpeg_parameters=f"-ss {to_seek} -to {duration}"
             )
-        )
-        await assistant.play(chat_id, stream, config=call_config)
+        await self._safe_play(assistant, chat_id, stream, call_config, audio_params=ap)
 
-    async def stream_call(self, link):
+    async def stream_call(self, link: str):
         assistant = await group_assistant(self, config.LOG_GROUP_ID)
         call_config = GroupCallConfig(auto_start=False)
-
-        # ambil audio params kalau ada (opsional saja)
-        try:
-            audio_params = await get_audio_bitrate(config.LOG_GROUP_ID)
-        except Exception:
-            audio_params = None
-
-        # mainkan link; kalau ffprobe error → otomatis fallback ke audio hening
+        ap = await get_audio_bitrate(config.LOG_GROUP_ID)
         await self._safe_play(
             assistant,
             config.LOG_GROUP_ID,
             MediaStream(link),
             call_config,
-            audio_params=audio_params,
+            audio_params=ap,
         )
-
         await asyncio.sleep(0.5)
         await assistant.leave_call(config.LOG_GROUP_ID)
 
+    # ===========
+    # Join helper
+    # ===========
     async def join_chat(self, chat_id: int, attempts: int = 1):
         max_attempts = len(assistants) - 1
         ub_client = await get_assistant(chat_id)
@@ -381,52 +349,34 @@ class Call:
         image: bool | str = None,
     ):
         assistant = await group_assistant(self, chat_id)
-        audio_stream_quality = _ensure_audio_params(await get_audio_bitrate(chat_id))
-        video_stream_quality = _ensure_video_params(await get_video_bitrate(chat_id))
+        ap = await get_audio_bitrate(chat_id)
+        vp = await get_video_bitrate(chat_id)
         call_config = GroupCallConfig(auto_start=False)
+
         if video:
-            stream = MediaStream(
-                link,
-                audio_parameters=audio_stream_quality,
-                video_parameters=video_stream_quality,
-            )
+            stream = _media_stream_video(link, ap=ap, vp=vp)
         elif image and config.PRIVATE_BOT_MODE:
-            stream = MediaStream(
-                image,
-                audio_path=link,
-                audio_parameters=audio_stream_quality,
-                video_parameters=video_stream_quality,
-            )
+            stream = _media_stream_image_audio(image, audio_path=link, ap=ap, vp=vp)
         else:
-            stream = MediaStream(
-                link,
-                audio_parameters=audio_stream_quality,
-                video_flags=MediaStream.Flags.IGNORE,
-            )
+            stream = _media_stream_audio(link, ap=ap)
 
         try:
-            await assistant.play(
-                chat_id,
-                stream=stream,
-                config=call_config,
-            )
+            await self._safe_play(assistant, chat_id, stream, call_config, audio_params=ap)
         except Exception:
             traceback.print_exc()
             await self.join_chat(chat_id)
             try:
-                await assistant.play(
-                    chat_id,
-                    stream=stream,
-                    config=call_config,
-                )
+                await self._safe_play(assistant, chat_id, stream, call_config, audio_params=ap)
             except Exception:
                 traceback.print_exc()
                 raise AssistantErr(
-                    "**No Active Voice Chat Found**\n\nPlease make sure group's voice chat is enabled. If already enabled, please end it and start fresh voice chat again and if the problem continues, try /restart"
+                    "**No Active Voice Chat Found**\n\nPlease make sure group's voice chat is enabled. "
+                    "If already enabled, please end it and start fresh voice chat again and if the problem continues, try /restart"
                 )
         except NoActiveGroupCall:
             raise AssistantErr(
-                "**No Active Voice Chat Found**\n\nPlease make sure group's voice chat is enabled. If already enabled, please end it and start fresh voice chat again and if the problem continues, try /restart"
+                "**No Active Voice Chat Found**\n\nPlease make sure group's voice chat is enabled. "
+                "If already enabled, please end it and start fresh voice chat again and if the problem continues, try /restart"
             )
         except TelegramServerError:
             raise AssistantErr("**TELEGRAM SERVER ERROR**\n\nPlease restart Your voicechat.")
@@ -435,6 +385,9 @@ class Call:
         if video:
             await add_active_video_chat(chat_id)
 
+    # ============
+    # Change track
+    # ============
     async def change_stream(self, client, chat_id: int):
         check = db.get(chat_id)
         popped = None
@@ -469,44 +422,31 @@ class Call:
             user = check[0]["by"]
             original_chat_id = check[0]["chat_id"]
             streamtype = check[0]["streamtype"]
-            audio_stream_quality = _ensure_audio_params(await get_audio_bitrate(chat_id))
-            video_stream_quality = _ensure_video_params(await get_video_bitrate(chat_id))
+            ap = await get_audio_bitrate(chat_id)
+            vp = await get_video_bitrate(chat_id)
             videoid = check[0]["vidid"]
             check[0].get("user_id")
             check[0]["played"] = 0
-            video = True if str(streamtype) == "video" else False
+            is_video = True if str(streamtype) == "video" else False
             call_config = GroupCallConfig(auto_start=False)
 
             if "live_" in queued:
                 n, link = await youtube.video(videoid, True)
                 if n == 0:
                     return await app.send_message(original_chat_id, text=_["call_7"])
-                if video:
-                    stream = MediaStream(
-                        link,
-                        audio_parameters=audio_stream_quality,
-                        video_parameters=video_stream_quality,
-                    )
+                if is_video:
+                    stream = _media_stream_video(link, ap=ap, vp=vp)
                 else:
                     try:
                         image = await youtube.thumbnail(videoid, True)
                     except Exception:
                         image = None
                     if image and config.PRIVATE_BOT_MODE:
-                        stream = MediaStream(
-                            image,
-                            audio_path=link,
-                            audio_parameters=audio_stream_quality,
-                            video_parameters=video_stream_quality,
-                        )
+                        stream = _media_stream_image_audio(image, audio_path=link, ap=ap, vp=vp)
                     else:
-                        stream = MediaStream(
-                            link,
-                            audio_parameters=audio_stream_quality,
-                            video_flags=MediaStream.Flags.IGNORE,
-                        )
+                        stream = _media_stream_audio(link, ap=ap)
                 try:
-                    await client.play(chat_id, stream, config=call_config)
+                    await self._safe_play(client, chat_id, stream, call_config, audio_params=ap)
                 except Exception:
                     return await app.send_message(original_chat_id, text=_["call_7"])
                 img = await gen_thumb(videoid)
@@ -533,9 +473,9 @@ class Call:
                     if youtube.use_fallback:
                         # ⬇️ FIX: pakai URL/ID pasti, bukan title[:12]
                         url_or_id = check[0].get("url") or videoid
-                        file_path, _data, video = await fallback.download(
+                        file_path, _data, is_video = await fallback.download(
                             url_or_id,
-                            video=video,
+                            video=is_video,
                         )
                         direct = None
                         title = _data.get("title", title)
@@ -548,13 +488,12 @@ class Call:
                                 videoid,
                                 mystic,
                                 videoid=True,
-                                video=video,
+                                video=is_video,
                             )
                         except Exception:
                             youtube.use_fallback = True
-                            # ⬇️ FIX: pakai URL/ID pasti, bukan title[:12]
                             url_or_id = check[0].get("url") or videoid
-                            file_path, _data, video = await fallback.download(
+                            file_path, _data, is_video = await fallback.download(
                                 url_or_id,
                                 video=(True if str(streamtype) == "video" else False),
                             )
@@ -565,32 +504,19 @@ class Call:
                 except Exception:
                     return await mystic.edit_text(_["call_7"], disable_web_page_preview=True)
 
-                if video:
-                    stream = MediaStream(
-                        file_path,
-                        audio_parameters=audio_stream_quality,
-                        video_parameters=video_stream_quality,
-                    )
+                if is_video:
+                    stream = _media_stream_video(file_path, ap=ap, vp=vp)
                 else:
                     try:
                         image = await youtube.thumbnail(videoid, True)
                     except Exception:
                         image = None
                     if image and config.PRIVATE_BOT_MODE:
-                        stream = MediaStream(
-                            image,
-                            audio_path=file_path,
-                            audio_parameters=audio_stream_quality,
-                            video_parameters=video_stream_quality,
-                        )
+                        stream = _media_stream_image_audio(image, audio_path=file_path, ap=ap, vp=vp)
                     else:
-                        stream = MediaStream(
-                            file_path,
-                            audio_parameters=audio_stream_quality,
-                            video_flags=MediaStream.Flags.IGNORE,
-                        )
+                        stream = _media_stream_audio(file_path, ap=ap)
                 try:
-                    await client.play(chat_id, stream, config=call_config)
+                    await self._safe_play(client, chat_id, stream, call_config, audio_params=ap)
                 except Exception:
                     return await app.send_message(original_chat_id, text=_["call_7"])
                 img = await gen_thumb(videoid, thumbnail)
@@ -611,21 +537,12 @@ class Call:
                 db[chat_id][0]["markup"] = "stream"
 
             elif "index_" in queued:
-                stream = (
-                    MediaStream(
-                        videoid,
-                        audio_parameters=audio_stream_quality,
-                        video_parameters=video_stream_quality,
-                    )
-                    if str(streamtype) == "video"
-                    else MediaStream(
-                        videoid,
-                        audio_parameters=audio_stream_quality,
-                        video_flags=MediaStream.Flags.IGNORE,
-                    )
-                )
+                if is_video:
+                    stream = _media_stream_video(videoid, ap=ap, vp=vp)
+                else:
+                    stream = _media_stream_audio(videoid, ap=ap)
                 try:
-                    await client.play(chat_id, stream, config=call_config)
+                    await self._safe_play(client, chat_id, stream, call_config, audio_params=ap)
                 except Exception:
                     return await app.send_message(original_chat_id, text=_["call_7"])
                 button = telegram_markup(_, chat_id)
@@ -653,28 +570,17 @@ class Call:
                         image = await youtube.thumbnail(videoid, True)
                     except Exception:
                         image = None
-                if video:
-                    stream = MediaStream(
-                        queued,
-                        audio_parameters=audio_stream_quality,
-                        video_parameters=video_stream_quality,
-                    )
+
+                if is_video:
+                    stream = _media_stream_video(queued, ap=ap, vp=vp)
                 else:
                     if image and config.PRIVATE_BOT_MODE:
-                        stream = MediaStream(
-                            image,
-                            audio_path=queued,
-                            audio_parameters=audio_stream_quality,
-                            video_parameters=video_stream_quality,
-                        )
+                        stream = _media_stream_image_audio(image, audio_path=queued, ap=ap, vp=vp)
                     else:
-                        stream = MediaStream(
-                            queued,
-                            audio_parameters=audio_stream_quality,
-                            video_flags=MediaStream.Flags.IGNORE,
-                        )
+                        stream = _media_stream_audio(queued, ap=ap)
+
                 try:
-                    await client.play(chat_id, stream, config=call_config)
+                    await self._safe_play(client, chat_id, stream, call_config, audio_params=ap)
                 except Exception:
                     return await app.send_message(original_chat_id, text=_["call_7"])
 
@@ -733,6 +639,9 @@ class Call:
                     db[chat_id][0]["mystic"] = run
                     db[chat_id][0]["markup"] = "stream"
 
+    # =========
+    # Utilities
+    # =========
     async def ping(self):
         pings = []
         for call in self.calls:
@@ -768,11 +677,15 @@ class Call:
 
     def __getattr__(self, name):
         if not self.calls:
-            raise AttributeError(f"'{type(self).__name__}' object has no attribute '{name}'")
+            raise AttributeError(
+                f"'{type(self).__name__}' object has no attribute '{name}'"
+            )
         first_call = self.calls[0]
         if hasattr(first_call, name):
             return getattr(first_call, name)
-        raise AttributeError(f"'{type(first_call).__name__}' object has no attribute '{name}'")
+        raise AttributeError(
+            f"'{type(first_call).__name__}' object has no attribute '{name}'"
+        )
 
 
 Yukki = Call()
