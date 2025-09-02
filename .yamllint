@@ -1,0 +1,14 @@
+extends: default
+
+rules:
+  line-length:
+    max: 180
+    allow-non-breakable-words: true
+  indentation:
+    spaces: 2
+    indent-sequences: consistent
+  document-start: disable        # nggak wajib pakai '---' di awal dokumen
+  truthy: disable                # biar 'yes/no/on/off' nggak dipaksa boolean
+  comments:
+    min-spaces-from-content: 1
+  # biar emoji, URL, dan karakter spesial aman, kamu tetap disarankan pakai tanda kutip "..."
