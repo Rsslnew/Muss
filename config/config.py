@@ -35,17 +35,17 @@ def getenv(key, default=None):
 
 # Get it from my.telegram.org
 
-API_ID = int(getenv("API_ID", ""))
+API_ID = int(getenv("API_ID", "22103239"))
 
-API_HASH = getenv("API_HASH")
+API_HASH = getenv("API_HASH", "f98fb981d3d04c21a14cafe1c0bcce46")
 
 
 # Get it from @Botfather in Telegram.
-BOT_TOKEN = getenv("BOT_TOKEN")
+BOT_TOKEN = getenv("BOT_TOKEN", "8480058032:AAFIOnoTq1ZCrnrOi5K7CxXloYB0nAaMfE8")
 
 
 # Database to save your chats and stats... Get MongoDB:-  https://telegra.ph/How-To-get-Mongodb-URI-04-06
-MONGO_DB_URI = getenv("MONGO_DB_URI", None)
+MONGO_DB_URI = getenv("MONGO_DB_URI", "mongodb+srv://musiccnew:music12345@musiccnew.uv0yegc.mongodb.net/?retryWrites=true&w=majority")
 
 # Your cookies pasted link on batbin.me
 # you can skip if you are adding cookies
@@ -84,11 +84,11 @@ SONG_DOWNLOAD_DURATION = int(
 
 
 # You'll need a Group ID or USERNAME for this.
-LOG_GROUP_ID = getenv("LOG_GROUP_ID", "-1002548983695").strip()
+LOG_GROUP_ID = getenv("LOG_GROUP_ID", "-1002742118503").strip()
 
 # Your User ID.
 OWNER_ID = list(
-    map(int, getenv("OWNER_ID", "7148098433").split())
+    map(int, getenv("OWNER_ID", "7398795171").split())
 )  # Input type must be interger
 
 # Get it from http://dashboard.heroku.com/account
@@ -101,14 +101,14 @@ HEROKU_APP_NAME = getenv("HEROKU_APP_NAME")
 # For customized or modified Repository
 UPSTREAM_REPO = getenv(
     "UPSTREAM_REPO",
-    "https://github.com/TheTeamVivek/YukkiMusic",
+    "https://github.com/Rsslnew/Muss",
 )
 UPSTREAM_BRANCH = getenv("UPSTREAM_BRANCH", "master")
 
 # GIT TOKEN ( if your edited repo is private)
 GIT_TOKEN = getenv(
     "GIT_TOKEN",
-    "",
+    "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",
 )
 
 
