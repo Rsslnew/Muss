@@ -158,12 +158,12 @@ async def pages_markup(client, query, _):
         return
 
 
-@app.on_callback_query(filters.regex("ADMIN") & ~BANNED_USERS)
+@app.on_callback_query(filters.regex(r"^ADMIN\s") & ~BANNED_USERS)
 @languageCB
 async def admin_callback(client, query, _):
     payload = _get_payload(query.data)
     if not payload:
-        await query.answer("Callback tidak lengkap.", show_alert=False)
+        # tombol 'Admin' di /start tak punya payload -> diamkan saja
         return
     command, chat = _split_fields(payload, 2)
     try:
