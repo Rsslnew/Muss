@@ -43,7 +43,7 @@ API_HASH = getenv("API_HASH", "f98fb981d3d04c21a14cafe1c0bcce46")
 # Get it from @Botfather in Telegram.
 BOT_TOKEN = getenv(
     "BOT_TOKEN",
-    "7408548046:AAE0nPBHAHj7P4AH8BS9xj51xN_fWrH5x6U")
+    "7408548046:AAF_yaVZVJIHkJy-LsQRhwR50h-NWW1DyZE")
 
 
 # Database to save your chats and stats... Get MongoDB:-
