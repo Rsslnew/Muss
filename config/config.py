@@ -244,12 +244,12 @@ PING_IMG_URL = getenv(
 
 PLAYLIST_IMG_URL = getenv(
     "PLAYLIST_IMG_URL",
-    "https://telegra.ph/file/8234d704952738ebcda7f.jpg",
+    "https://telegra.ph/file/4113c38dfc44bab2accab-324e0c9216e23b312f.jpg",
 )
 
 GLOBAL_IMG_URL = getenv(
     "GLOBAL_IMG_URL",
-    "https://telegra.ph/file/de1db74efac1770b1e8e9.jpg",
+    "https://telegra.ph/file/4113c38dfc44bab2accab-324e0c9216e23b312f.jpg",
 )
 
 STATS_IMG_URL = getenv(
@@ -259,7 +259,7 @@ STATS_IMG_URL = getenv(
 
 TELEGRAM_AUDIO_URL = getenv(
     "TELEGRAM_AUDIO_URL",
-    "https://telegra.ph/file/8234d704952738ebcda7f.jpg",
+    "https://telegra.ph/file/4138de5eaefb435986617-b39715f1818e9a7ce0.jpg",
 )
 
 TELEGRAM_VIDEO_URL = getenv(
