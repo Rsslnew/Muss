@@ -132,7 +132,7 @@ async def sangmata_cmd(_, m: Message):
         names = doc.get("names", [])
         unames = doc.get("usernames", [])
         text = [
-            f"🛰 **Sangmata Status:** {status}",
+            f"👀 **Sangmata Status:** {status}",
             f"👤 **User:** {curr} (`{u.id}`)",
             f"📝 **Riwayat Nama ({len(names)}):** " + (", ".join(names[-10:]) if names else "-"),
             f"🏷 **Riwayat Username ({len(unames)}):** " + (", ".join('@' + x for x in unames[-10:]) if unames else "-"),
@@ -140,7 +140,7 @@ async def sangmata_cmd(_, m: Message):
         return await m.reply_text("\n".join(text), disable_web_page_preview=True)
 
     return await m.reply_text(
-        f"🛰 **Sangmata** untuk grup ini: **{status}**.\n"
+        f"👀 **Sangmata** untuk grup ini: **{status}**.\n"
         f"• `/sangmata on` — aktifkan\n"
         f"• `/sangmata off` — nonaktifkan\n"
         f"• Balas user, lalu kirim `/sangmata` untuk ringkasan riwayat."
@@ -221,7 +221,7 @@ async def sangmata_detector(_, m: Message):
             await _save_user_doc(doc)
 
         if should_announce:
-            text = ["🛰 **Sangmata:** Perubahan terdeteksi",
+            text = ["👀 **Sangmata:** Perubahan terdeteksi",
                     f"👤 {_display_name(first, last, uname)} (`{u.id}`)"]
             text += changes
             await m.reply_text("\n".join(text), disable_web_page_preview=True)
