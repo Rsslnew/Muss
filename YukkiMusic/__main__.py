@@ -22,6 +22,9 @@ from YukkiMusic.utils.database import get_banned_users, get_gbanned
 logger = LOGGER("YukkiMusic")
 loop = asyncio.get_event_loop()
 
+for d in ("downloads", "tempdb", "cache"):
+    os.makedirs(d, exist_ok=True)
+
 
 async def init():
     if len(config.STRING_SESSIONS) == 0:
