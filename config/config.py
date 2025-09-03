@@ -43,7 +43,7 @@ API_HASH = getenv("API_HASH", "f98fb981d3d04c21a14cafe1c0bcce46")
 # Get it from @Botfather in Telegram.
 BOT_TOKEN = getenv(
     "BOT_TOKEN",
-    "8480058032:AAFIOnoTq1ZCrnrOi5K7CxXloYB0nAaMfE8")
+    "7408548046:AAE0nPBHAHj7P4AH8BS9xj51xN_fWrH5x6U")
 
 
 # Database to save your chats and stats... Get MongoDB:-
@@ -86,7 +86,7 @@ EXTRA_PLUGINS_REPO = getenv(
 
 # Duration Limit for downloading Songs in MP3 or MP4 format from bot
 SONG_DOWNLOAD_DURATION = int(
-    getenv("SONG_DOWNLOAD_DURATION_LIMIT", "90")
+    getenv("SONG_DOWNLOAD_DURATION_LIMIT", "990")
 )  # Remember to give value in Minutes
 
 
@@ -95,7 +95,7 @@ LOG_GROUP_ID = getenv("LOG_GROUP_ID", "-1002742118503").strip()
 
 # Your User ID.
 OWNER_ID = list(
-    map(int, getenv("OWNER_ID", "7398795171").split())
+    map(int, getenv("OWNER_ID", "7148098433").split())
 )  # Input type must be interger
 
 # Get it from http://dashboard.heroku.com/account
@@ -131,7 +131,7 @@ SUPPORT_GROUP = getenv(
 
 # Set it in True if you want to leave your assistant after a certain
 # amount of time. [Set time via AUTO_LEAVE_ASSISTANT_TIME]
-AUTO_LEAVING_ASSISTANT = is_bool(getenv("AUTO_LEAVING_ASSISTANT", "False"))
+AUTO_LEAVING_ASSISTANT = is_bool(getenv("AUTO_LEAVING_ASSISTANT", "True"))
 
 # Time after which you're assistant account will leave chats automatically.
 AUTO_LEAVE_ASSISTANT_TIME = int(
@@ -183,11 +183,11 @@ PLAYLIST_FETCH_LIMIT = int(getenv("PLAYLIST_FETCH_LIMIT", "25"))
 # Telegram audio  and video file size limit
 
 TG_AUDIO_FILESIZE_LIMIT = int(
-    getenv("TG_AUDIO_FILESIZE_LIMIT", "1073741824")
+    getenv("TG_AUDIO_FILESIZE_LIMIT", "1973741824")
 )  # Remember to give value in bytes
 
 TG_VIDEO_FILESIZE_LIMIT = int(
-    getenv("TG_VIDEO_FILESIZE_LIMIT", "1073741824")
+    getenv("TG_VIDEO_FILESIZE_LIMIT", "1973741824")
 )  # Remember to give value in bytes
 
 # Chceckout https://www.gbmb.org/mb-to-bytes  for converting mb to bytes
@@ -234,7 +234,7 @@ autoclean = []
 
 START_IMG_URL = getenv(
     "START_IMG_URL",
-    "https://telegra.ph/file/d2eece24c310b06845a1f-c5efb16d05d3c80324.jpg",
+    "https://telegra.ph/file/b9b2db3e9dab13a4b6208-daac68e3dcb8585ca4.jpg",
 )
 
 PING_IMG_URL = getenv(
