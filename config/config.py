@@ -116,7 +116,7 @@ UPSTREAM_BRANCH = getenv("UPSTREAM_BRANCH", "master")
 # GIT TOKEN ( if your edited repo is private)
 GIT_TOKEN = getenv(
     "GIT_TOKEN",
-    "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",
+    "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",
 )
 
 
