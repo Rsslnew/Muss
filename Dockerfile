@@ -15,4 +15,4 @@ RUN pip install -r requirements.txt
 COPY . .
 
 # Ubah sesuai entry kamu
-CMD ["yukkimusic"]
+CMD ["YukkiMusic"]
