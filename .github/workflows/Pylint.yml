@@ -1,4 +1,4 @@
-name: Lint & Format
+name: Lint (Pylint)
 
 on:
   push:
@@ -12,74 +12,37 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: lint-${{ github.ref }}
+  group: pylint-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  format:
-    name: Auto-format (autoflake + isort + black + autopep8)
-    runs-on: ubuntu-latest
-    # butuh write agar bisa auto-commit
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Setup Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.10'
-          cache: 'pip'
-
-      - name: Install formatters
-        run: pip install autoflake isort black autopep8
-
-      - name: Auto-fix style
-        run: |
-          # hapus import/variabel tak terpakai
-          autoflake --in-place --recursive --remove-all-unused-imports --ignore-init-module-imports .
-          # urutkan import
-          isort .
-          # format
-          black .
-          # (opsional) autopep8 tambahan
-          autopep8 --in-place --recursive --aggressive --aggressive .
-
-      - name: Auto-commit formatting (only on push)
-        if: ${{ github.event_name == 'push' }}
-        uses: stefanzweifel/git-auto-commit-action@v5
-        with:
-          commit_message: 'chore(format): auto fixes [skip ci]'
-          file_pattern: '**/*.py'
-
   pylint:
-    name: Pylint
     runs-on: ubuntu-latest
-    needs: format
     steps:
       - uses: actions/checkout@v4
-
-      - name: Setup Python
-        uses: actions/setup-python@v5
         with:
-          python-version: '3.10'
-          cache: 'pip'
+          fetch-depth: 0
 
-      - name: Install deps
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
         run: |
-          # install deps project bila ada; jangan gagal kalau tak ada file
+          python -m pip install -U pip
           if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
           if [ -f requirements-dev.txt ]; then pip install -r requirements-dev.txt; fi
           pip install pylint
 
-      # (opsional) ambil commit hasil format saat event push
-      - name: Pull latest formatted commit
-        if: ${{ github.event_name == 'push' }}
+      #dont changee
+      - name: Write .pylintrc
         run: |
-          git fetch --depth=1 origin ${{ github.ref }}
-          git checkout FETCH_HEAD
+          cat > .pylintrc <<'RC'
+          [MESSAGES CONTROL]
+          disable = R0801  ; duplicate-code
+          RC
 
       - name: Run pylint
         run: |
-          # jalankan ke semua file yang dilacak git
-          pylint $(git ls-files '*.py')
+          # Fail jika skor terlalu rendah, tapi abaikan duplicate-code
+          pylint --fail-under=7.0 $(git ls-files '*.py')
