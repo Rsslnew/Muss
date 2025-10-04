@@ -1,13 +1,18 @@
-FROM python:3.13-bookworm
+# Dockerfile (simple)
+FROM python:3.11-slim
 
-RUN apt-get update && \
-    apt-get install -y --no-install-recommends ffmpeg git && \
-    apt-get clean && rm -rf /var/lib/apt/lists/*
+ENV PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1 TZ=Asia/Jakarta
+
+# Opsional tapi umum: ffmpeg + opus untuk py-tgcalls/yt-dlp
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    ffmpeg libopus0 ca-certificates \
+ && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
+COPY requirements.txt .
+RUN pip install -r requirements.txt
 
 COPY . .
 
-RUN pip install -U uv && uv pip install --system -e .
-
-CMD ["yukkimusic"]
+# Ubah sesuai entry kamu
+CMD ["yukkimusic
