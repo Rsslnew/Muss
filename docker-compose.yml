@@ -1,0 +1,4 @@
+services:
+  muss:
+    build: .
+    restart: unless-stopped
