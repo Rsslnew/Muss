@@ -2,4 +2,4 @@ services:
   muss:
     build: .
     restart: unless-stopped
-    command: ["python3", "YukkiMusic
+    command: ["python3", "YukkiMusic"]
