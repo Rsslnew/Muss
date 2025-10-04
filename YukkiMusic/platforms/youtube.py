@@ -109,13 +109,34 @@ class YouTube:
     @alru_cache(maxsize=None)
     async def details(self, link: str, videoid: bool | str = None):
         if videoid:
-            link = self.base + str(link)
+            vid = str(link).strip()
+            url = f"{self.base}{vid}"
+            @asyncify
+            def _probe():
+                opts = {
+                    "quiet": True,
+                    "noplaylist": True,
+                    "nocheckcertificate": True,
+                    "geo_bypass": True,
+                }
+                cookiefile = _cookiefile_or_none()
+                if cookiefile:
+                    opts["cookiefile"] = cookiefile
+                with YoutubeDL(opts) as ydl:
+                    return ydl.extract_info(url, download=False)
+            info = await _probe()
+            title = info.get("title") or "Unknown"
+            dur_s = info.get("duration") or 0
+            dur_m = seconds_to_min(dur_s) if dur_s else None
+            vidid = info.get("id") or vid
+            thumb = f"https://i.ytimg.com/vi/{vidid}/hqdefault.jpg"
+            return title, dur_m, dur_s, thumb, vidid
+
         link = self._clean_link(link)
         res = VideosSearch(link, limit=1)
         batch = await res.next()
         result = (batch or {}).get("result") or []
         if not result:
-            # default jika gagal
             return "Unknown", None, 0, "https://i.ytimg.com/img/no_thumbnail.jpg", "unknown"
         row = result[0]
         title = _safe_get(row, "title", "Unknown")
@@ -125,8 +146,6 @@ class YouTube:
         vidid = _safe_get(row, "id", "unknown")
         duration_sec = 0 if duration_min in (None, "None") else int(time_to_seconds(duration_min))
         return title, duration_min, duration_sec, thumbnail, vidid
-
-    @alru_cache(maxsize=None)
     async def title(self, link: str, videoid: bool | str = None):
         t, *_ = await self.details(link, videoid)
         return t
@@ -161,7 +180,31 @@ class YouTube:
     @alru_cache(maxsize=None)
     async def track(self, link: str, videoid: bool | str = None):
         if videoid:
-            link = self.base + str(link)
+            vid = str(link).strip()
+            url = f"{self.base}{vid}"
+            @asyncify
+            def _probe():
+                opts = {
+                    "quiet": True,
+                    "noplaylist": True,
+                    "nocheckcertificate": True,
+                    "geo_bypass": True,
+                }
+                cookiefile = _cookiefile_or_none()
+                if cookiefile:
+                    opts["cookiefile"] = cookiefile
+                with YoutubeDL(opts) as ydl:
+                    return ydl.extract_info(url, download=False)
+            info = await _probe()
+            details = {
+                "title": info.get("title") or "Unknown",
+                "link": url,
+                "vidid": info.get("id") or vid,
+                "duration_min": seconds_to_min(info.get("duration") or 0) if info.get("duration") else None,
+                "thumb": f"https://i.ytimg.com/vi/{info.get('id', vid)}/hqdefault.jpg",
+            }
+            return details, details["vidid"]
+
         link = self._clean_link(link)
         try:
             res = VideosSearch(link, limit=1)
@@ -180,8 +223,6 @@ class YouTube:
             return info, info["vidid"]
         except Exception:
             return await self._track(link)
-
-    @asyncify
     def _track(self, q: str):
         opts = {
             "format": "best",
